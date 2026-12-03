@@ -661,7 +661,7 @@ html.gated, html.gated body { overflow: hidden; }
       <label class="vh" for="homeJob">งานที่เลือก</label>
       <select class="select" id="homeJob" style="min-height:36px;border-radius:999px;max-width:min(320px,70vw);font-size:13.5px"></select>
       <a class="btn sm primary" id="homeSignIn" href="#docs" data-act="toSource" style="display:none">เข้าสู่ระบบและดึงข้อมูล</a>
-      <a class="btn sm soft" href="#dash">แดชบอร์ดผู้บริหาร</a>
+      <a class="btn sm soft" href="#dash">แดชบอร์ด</a>
       <a class="btn sm ghost" href="#settings">ตั้งค่า</a>
     </nav>
   </section>
@@ -697,7 +697,7 @@ html.gated, html.gated body { overflow: hidden; }
     <section class="view" id="v-dep" hidden></section>
     <!-- 3 เอกสาร Sheets + Python -->
     <section class="view" id="v-docs" hidden></section>
-    <!-- แดชบอร์ดผู้บริหาร -->
+    <!-- แดชบอร์ด -->
     <section class="view" id="v-dash" hidden></section>
     <!-- ตั้งค่า -->
     <section class="view" id="v-settings" hidden></section>
@@ -3176,7 +3176,7 @@ function refreshDocs() {
   dynHints(a);
 }
 /* =====================================================================
-   แดชบอร์ดผู้บริหาร
+   แดชบอร์ด
    ===================================================================== */
 let dashFy = 'all';
 function renderDash() {
@@ -3199,7 +3199,7 @@ function renderDash() {
   const byVendor = new Map();
   open.forEach((a) => { const v = norm(a.job.vendor) || '(ยังไม่เลือกผู้ขาย)'; const o = byVendor.get(v) || { n: 0, c: 0 }; o.n++; o.c += a.res.ctx.amount_cents || 0; byVendor.set(v, o); });
   $('#v-dash').innerHTML =
-    '<div class="sec-head"><div><span class="eyebrow">ระบบที่ 3 · Data Analytics</span><h2>แดชบอร์ดผู้บริหาร</h2><p>สรุปทุกงานในทะเบียน ตัวเลขค่าซ่อมเทียบมูลค่าคงเหลือคิดแบบเดียวกันทุกงาน · ' + n + ' งาน' + (nClosed ? ' (✓ สำเร็จ · ปิดงานด้วยสถานะ ' + nClosed + ' งาน)' : '') + ' วงเงินรวม ฿' + money(totalAmt) + '</p></div>' +
+    '<div class="sec-head"><div><span class="eyebrow">ระบบที่ 3 · Data Analytics</span><h2>แดชบอร์ด</h2><p>สรุปทุกงานในทะเบียน ตัวเลขค่าซ่อมเทียบมูลค่าคงเหลือคิดแบบเดียวกันทุกงาน · ' + n + ' งาน' + (nClosed ? ' (✓ สำเร็จ · ปิดงานด้วยสถานะ ' + nClosed + ' งาน)' : '') + ' วงเงินรวม ฿' + money(totalAmt) + '</p></div>' +
     '<div class="field" style="min-width:200px"><label for="dashFy">ปีงบประมาณ (จากวันที่ลงนามหนังสือ)</label><select class="select" id="dashFy"><option value="all">ทุกปีงบประมาณ</option>' +
     years.map((y) => '<option value="' + y + '"' + (String(y) === String(dashFy) ? ' selected' : '') + '>ปีงบประมาณ ' + y + '</option>').join('') + '</select></div></div>' +
     '<p class="srcline">ข้อมูลจากชีต “' + esc(REAL_SHEET.title) + '” · ' + esc(sourceText()) + '</p>' +
