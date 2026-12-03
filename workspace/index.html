@@ -391,7 +391,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .snip-head .from { font-size: 12px; color: var(--muted); }
 .snip textarea { width: 100%; border: 1px solid #ecdfd5; border-radius: 12px; background: #fff; padding: 10px 12px; font-size: 14px; line-height: 1.6; resize: vertical; min-height: 64px; }
 .snip textarea.tall { min-height: 220px; font-size: 13px; }
-.snip textarea.code { font-family: var(--font-num); font-size: 12.5px; min-height: 260px; white-space: pre; }
 .snip .copy { align-self: flex-start; }
 .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .qbtn { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--hair); background: #fff; cursor: pointer;
@@ -2799,10 +2798,7 @@ function renderEgp() {
     '<div class="box"><div class="row"><div><h3>รายชื่อบุคลากร</h3><p class="sub" id="staffSrc"></p></div><span class="spacer"></span>' +
     '<label class="vh" for="staffSearch">ค้นหารายชื่อ</label><input class="input" id="staffSearch" placeholder="ค้นหา ชื่อ นามสกุล หรือตำแหน่ง" style="max-width:340px"></div>' +
     '<div class="tbl-wrap tall" style="margin-top:12px"><table class="t"><thead><tr><th class="c" style="width:56px">ลำดับ</th><th>ชื่อ-สกุล (รูปแบบที่ใช้ในเอกสาร)</th><th>ตำแหน่ง</th><th style="width:110px">คัดลอก</th></tr></thead><tbody id="staffBody"></tbody></table></div>' +
-    '<p class="hint" id="staffCount" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></p></div>' +
-    '<div class="box"><h3>มาโคร Word แทนที่จำนวนเงินทั้งเอกสาร</h3><p class="sub">ปรับจากมาโครเดิม: นับจุดที่จะแทนก่อนแล้วถามยืนยัน และข้ามตัวเลขที่เป็นส่วนหนึ่งของจำนวนอื่น เช่น 1,500 ใน 11,500.00 · ยังไม่ได้ทดสอบใน Word จริง ลองกับสำเนาเอกสารก่อน</p>' +
-    '<div class="snip" style="margin-top:12px"><textarea class="code" id="macroText" spellcheck="false" aria-label="โค้ดมาโคร">' + esc(MACRO) + '</textarea>' +
-    '<button class="btn soft sm copy" type="button" data-copy-target="macroText">' + ICON('copy') + 'คัดลอกมาโคร</button></div></div>';
+    '<p class="hint" id="staffCount" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></p></div>';
   renderEgpOut(a); renderQuick(); renderReg(); renderStaff('');
 }
 function renderEgpOut(a) {
@@ -2844,75 +2840,6 @@ function sourceText() {
     : s.kind === 'gas' ? 'ดึงจาก Google Sheets' : 'เปิดจากไฟล์';
   return how + (s.title ? ' “' + s.title + '”' : '') + (when ? ' เมื่อ ' + when : '');
 }
-const MACRO = [
-  "' แทนที่จำนวนเงินทั้งเอกสาร (รวมกล่องข้อความ หัว/ท้ายกระดาษ) แล้วอัปเดตฟิลด์",
-  "' นับจุดที่พบก่อน ถามยืนยัน และข้ามตัวเลขที่ติดกับตัวเลขอื่น เช่น 1,500 ใน 11,500.00",
-  'Sub ReplaceAmountAndUpdateFields()',
-  '    Dim oldAmount As String, newAmount As String',
-  '    oldAmount = InputBox("Enter the OLD amount to replace (as printed, e.g. 1,500.00):", "Old Amount")',
-  '    If oldAmount = "" Then Exit Sub',
-  '    newAmount = InputBox("Enter the NEW amount:", "New Amount")',
-  '    If newAmount = "" Then Exit Sub',
-  '',
-  '    Dim hits As New Collection, skipped As Long',
-  '    Dim story As Range, r As Range',
-  '    Application.ScreenUpdating = False',
-  '    ActiveWindow.View.ShowFieldCodes = True',
-  '    For Each story In ActiveDocument.StoryRanges',
-  '        Do While Not story Is Nothing',
-  '            Set r = story.Duplicate',
-  '            With r.Find',
-  '                .ClearFormatting',
-  '                .Text = oldAmount',
-  '                .Forward = True',
-  '                .Wrap = wdFindStop',
-  '                .MatchWildcards = False',
-  '            End With',
-  '            Do While r.Find.Execute',
-  '                If IsStandalone(r) Then hits.Add r.Duplicate Else skipped = skipped + 1',
-  '                r.Collapse wdCollapseEnd',
-  '            Loop',
-  '            Set story = story.NextStoryRange',
-  '        Loop',
-  '    Next story',
-  '',
-  '    If hits.Count = 0 Then',
-  '        ActiveWindow.View.ShowFieldCodes = False',
-  '        Application.ScreenUpdating = True',
-  '        MsgBox "Not found: " & oldAmount & " (skipped " & skipped & " inside longer numbers)", vbExclamation',
-  '        Exit Sub',
-  '    End If',
-  '    If MsgBox("Replace " & hits.Count & " place(s) of " & oldAmount & " with " & newAmount & "?" & vbCr & _',
-  '              "Skipped " & skipped & " inside longer numbers.", vbYesNo + vbQuestion) = vbNo Then',
-  '        ActiveWindow.View.ShowFieldCodes = False',
-  '        Application.ScreenUpdating = True',
-  '        Exit Sub',
-  '    End If',
-  '    Dim h As Variant',
-  '    For Each h In hits',
-  '        h.Text = newAmount',
-  '    Next h',
-  '    For Each story In ActiveDocument.StoryRanges',
-  '        story.Fields.Update',
-  '    Next story',
-  '    ActiveWindow.View.ShowFieldCodes = False',
-  '    Application.ScreenUpdating = True',
-  '    MsgBox "Replaced " & hits.Count & " place(s) and updated fields.", vbInformation, "Done"',
-  'End Sub',
-  '',
-  'Private Function IsStandalone(r As Range) As Boolean',
-  '    Dim b As String, a As String, a2 As String, t As Range',
-  '    Set t = r.Duplicate: t.Collapse wdCollapseStart',
-  '    If t.MoveStart(wdCharacter, -1) <> 0 Then b = t.Text',
-  '    Set t = r.Duplicate: t.Collapse wdCollapseEnd',
-  '    If t.MoveEnd(wdCharacter, 2) <> 0 Then a = Left$(t.Text, 1): a2 = Mid$(t.Text, 2, 1)',
-  '    IsStandalone = True',
-  '    If b Like "[0-9.,]" Then IsStandalone = False',
-  '    If a Like "[0-9]" Then IsStandalone = False',
-  '    If (a = "," Or a = ".") And a2 Like "[0-9]" Then IsStandalone = False',
-  'End Function'
-].join('\n');
-
 /* =====================================================================
    ระบบที่ 2: ค่าเสื่อมราคา
    ===================================================================== */
