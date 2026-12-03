@@ -1672,6 +1672,26 @@ const HOLIDAY_SHEET = 'วันหยุด';
 const EXTRA_HEADER = ['ลำดับไฟล์', 'ชื่อโครงการ/งาน', 'รหัสครุภัณฑ์', 'รายการครุภัณฑ์', 'ราคาทุน', 'มูลค่าซาก', 'อายุ (ปี)', 'วันที่เริ่มใช้',
   'วันที่คำนวณ', 'ปีฐาน', 'นโยบายวันครบอายุ', 'การแบ่งตาราง', 'สถานะการใช้งาน', 'แหล่งงบประมาณ', 'ลำดับที่เอกสาร', 'ค่าซ่อมสะสมก่อนหน้า',
   'ค่าเสื่อมสะสม', 'มูลค่าคงเหลือ', 'ค่าซ่อม÷มูลค่าคงเหลือ', 'ค่าซ่อม÷ราคาทุน', 'ค่าซ่อมสะสม÷ราคาทุน', 'จุดตรวจที่ยืนยันแล้ว'];
+/* ยืนยันด้วยตา แยกคอลัมน์ละ 1 ข้อ (ติ๊ก = ✓) · คอลัมน์ "จุดตรวจที่ยืนยันแล้ว" แบบรหัสรวมเป็นของรุ่นเดิม อ่านได้ และล้างให้เมื่อบันทึกใหม่ */
+const LEGACY_CHECK_COL = 'จุดตรวจที่ยืนยันแล้ว';
+const CHECK_COLUMNS = [
+  ['g1.quote', 'ด่าน 1: แนบใบเสนอราคาครบ'], ['g1.eptumed', 'ด่าน 1: ตัวเลขค่าเสื่อมตรงใบแจ้งซ่อม'],
+  ['g2.signed', 'ด่าน 2: คณบดีลงนามอนุมัติแล้ว'], ['g2.br', 'ด่าน 2: กรอกเลขอ้างถึง ERP แล้ว'],
+  ['g3.egp', 'ด่าน 3: ยอดเงินและผู้ขายใน e-GP ตรง'], ['g3.committee', 'ด่าน 3: แจ้งกรรมการตรวจรับแล้ว'],
+  ['g4.due', 'ด่าน 4: วันครบกำหนดตรง ERP'], ['g4.vendorSign', 'ด่าน 4: ผู้ขาย/ผู้รับจ้างลงนามรับใบสั่ง']];
+/* ชื่อหัวคอลัมน์อีกแบบที่ใช้ได้ ถ้าผู้ใช้แก้หัวคอลัมน์ในชีตให้ตรงกับหน้าเว็บ */
+const EXTRA_ALIAS = { 'ราคาทุน': 'ราคาทุน (บาท)', 'วันที่เริ่มใช้': 'วันที่เริ่มใช้ (พ.ศ.)' };
+/* หัวคอลัมน์ที่จะส่งบันทึก อิงหัวคอลัมน์ที่มีอยู่จริงในแท็บ */
+function extraHeaderFor(sheetHead) {
+  const has = (h) => (sheetHead || []).includes(h);
+  /* ยังไม่มีแท็บ: สคริปต์สร้างแท็บใหม่กว้างได้ 26 คอลัมน์ จึงตัดคอลัมน์อัตราส่วน (ค่าคำนวณ) ออกก่อน แล้วจะเพิ่มต่อท้ายในการบันทึกครั้งถัดไป */
+  const tabExists = !!(sheetHead || []).length;
+  return EXTRA_HEADER.filter((h) => (h !== LEGACY_CHECK_COL || has(h)) && (tabExists || !h.includes('÷')))
+    .map((h) => (!has(h) && EXTRA_ALIAS[h] && has(EXTRA_ALIAS[h]) ? EXTRA_ALIAS[h] : h))
+    .concat(CHECK_COLUMNS.map((c) => c[1]));
+}
+const isTicked = (v) => { const t = s_(v); return t !== '' && !/^(false|0|no|ไม่|x|✗|✘|-|☐)$/i.test(t); };
+const seqKey = (v) => norm(numStr(v)).replace(/^0+(?=\d)/, '');
 const BASIS_LABEL = { actual: 'ตามจริง 365/366 วัน', fixed365: 'คงที่ 365 วัน' };
 const GROUP_LABEL = { fiscal: 'ปีงบประมาณ (ต.ค.–ก.ย.)', calendar: 'ปีปฏิทิน (ม.ค.–ธ.ค.)' };
 
@@ -1786,9 +1806,10 @@ function parseWorkbook(wb) {
     }).filter(Boolean);
   }
   const xr = rowsOf(EXTRA_SHEET);
+  if (xr && xr.length) out.xheader = (xr[0] || []).map((x) => norm(x));
   if (xr && xr.length > 1) {
-    const h = xr[0].map((x) => norm(x));
-    const col = (name) => h.indexOf(name);
+    const h = out.xheader;
+    const col = (name) => (h.indexOf(name) < 0 && EXTRA_ALIAS[name] ? h.indexOf(EXTRA_ALIAS[name]) : h.indexOf(name));
     xr.slice(1).forEach((r) => {
       if (!r || blank(r[col('ชื่อโครงการ/งาน')])) return;
       const g = (name) => { const i = col(name); return i < 0 ? '' : cleanCell(r[i]); };
@@ -1808,8 +1829,22 @@ function parseWorkbook(wb) {
         } else { const d = parseThaiDate(v); if (d) asset[k] = beSlash(d); }
       });
       const checks = {};
-      g('จุดตรวจที่ยืนยันแล้ว').split(/[,\s]+/).filter(Boolean).forEach((id) => { checks[id] = true; });
-      out.extra.set(key, { asset, checks });
+      const legacy = g(LEGACY_CHECK_COL).split(/[,\s]+/).filter(Boolean);
+      if (legacy.length) legacy.forEach((id) => { checks[id] = true; });
+      else CHECK_COLUMNS.forEach(([id, name]) => { if (isTicked(g(name))) checks[id] = true; });
+      out.extra.set(key, { asset, checks, legacy: legacy.length > 0, seq: g('ลำดับไฟล์'), name: norm(g('ชื่อโครงการ/งาน')) });
+    });
+    /* ชื่อในสองแท็บไม่ตรงกัน (เช่น ขาดคำว่า "ซ่อม"): จับคู่เมื่อลำดับไฟล์เดียวกัน ชื่อหนึ่งอยู่ในอีกชื่อ และมีแถวเดียวที่เข้าเกณฑ์ */
+    const exact = new Set(jobs.map(jobKey));
+    const spare = [...out.extra].filter(([k]) => !exact.has(k));
+    jobs.forEach((j) => {
+      if (out.extra.has(jobKey(j)) || blank(j.seq) || blank(j.project_name)) return;
+      const name = norm(j.project_name);
+      const hits = spare.filter(([k, x]) => out.extra.has(k) && seqKey(x.seq) === seqKey(j.seq) && Math.min(x.name.length, name.length) >= 6 && (name.includes(x.name) || x.name.includes(name)));
+      if (hits.length !== 1) return;
+      const [k, x] = hits[0];
+      out.extra.delete(k);
+      out.extra.set(jobKey(j), { ...x, alt: [x.seq, x.name] });
     });
   }
   return out;
@@ -1993,11 +2028,13 @@ function renamed(j) {
   const o = j.sync && j.sync.orig;
   return !!o && ['seq', 'project_name'].some((k) => normVal(k, j[k]) !== normVal(k, o[k]));
 }
-function extraDirty(j) {
+function extraEdited(j) {
   const y = j && j.sync;
   if (!y) return false;
   return y.hasX ? extraSig(j) !== y.xsig || renamed(j) : hasAssetData(j);
 }
+/* รอบันทึก = แก้ในหน้านี้ หรือแถวในแท็บยังเป็นชื่อเดิม (xkey) / จุดยืนยันยังเป็นรหัสรวมแบบเดิม (xstale) */
+const extraDirty = (j) => extraEdited(j) || !!(j && j.sync && (j.sync.xkey || j.sync.xstale));
 const isPending = (j) => !!j && (j.source === 'local' || dirtyKeys(j).length > 0 || extraDirty(j));
 /* แยกช่องที่แก้: ชีตมีคอลัมน์รองรับ (บันทึกได้) กับชีตไม่มีคอลัมน์ (เก็บเฉพาะในหน้านี้) */
 function splitDirty(j) {
@@ -2022,15 +2059,17 @@ function attachRaw(p, data) {
   const rows = tab('ข้อมูลงาน'), head = (rows[0] || []).map(norm);
   const xrows = tab(EXTRA_SHEET), xhead = (xrows[0] || []).map(norm);
   const xcell = (r, h) => (xhead.indexOf(h) < 0 ? '' : canonRaw(r[xhead.indexOf(h)]));
-  const xmap = new Map();
+  const xmap = new Map(), xnames = extraHeaderFor(xhead);
   xrows.slice(1).forEach((r) => {
     if (blank(xcell(r, 'ชื่อโครงการ/งาน'))) return;
-    xmap.set(norm(numStr(xcell(r, 'ลำดับไฟล์'))) + '|' + norm(xcell(r, 'ชื่อโครงการ/งาน')), EXTRA_HEADER.map((h) => xcell(r, h)));
+    xmap.set(norm(numStr(xcell(r, 'ลำดับไฟล์'))) + '|' + norm(xcell(r, 'ชื่อโครงการ/งาน')), xnames.map((h) => xcell(r, h)));
   });
   p.jobs.forEach((j) => {
     const r = rows[j.rowNo - 1] || [], base = {};
     head.forEach((h, i) => { if (h && !(h in base)) base[h] = canonRaw(r[i]); });
-    j.raw = { base, xbase: xmap.get(jobKey(j)) || null };
+    const ex = p.extra.get(jobKey(j));
+    const xkey = ex && ex.alt ? norm(numStr(ex.alt[0])) + '|' + ex.alt[1] : jobKey(j);
+    j.raw = { base, xbase: xmap.get(xkey) || null };
   });
 }
 
@@ -2043,6 +2082,8 @@ function mergeJob(j, prev, ex, header) {
   j.sync = { seq: j.seq, name: j.project_name, orig: snapshotOrig(j), base: raw ? raw.base : null, hasX: !!ex, fmt: j.fmt ? { ...j.fmt } : null };
   if (raw) j.sync.xbase = raw.xbase;
   j.sync.xsig = ex ? extraSig(j) : '';
+  if (ex && ex.alt) j.sync.xkey = ex.alt;
+  if (ex && ex.legacy) j.sync.xstale = true;
   if (!prev || prev.discard) return j;
   /* งานที่กรอกในหน้านี้แล้วพบแถวเดียวกันในชีต: ถือค่าที่กรอกเป็นการแก้ที่ยังไม่บันทึก */
   if (prev.source === 'local') prev.sync = { orig: blankJob(), base: {}, hasX: false, xsig: '' };
@@ -2065,7 +2106,7 @@ function mergeJob(j, prev, ex, header) {
     }
   });
   if (force.length) j.sync.force = force;
-  if (extraDirty(prev)) {
+  if (extraEdited(prev)) {
     const sheetSig = ex ? extraSig({ asset: ex.asset, checks: ex.checks }) : '';
     if (!ex || sheetSig !== extraSig(prev)) {
       const unchanged = ex ? old.hasX && sheetSig === old.xsig : !old.hasX;
@@ -2114,7 +2155,8 @@ function savePlan(j) {
     out.changes.push(c); out.sent[k] = j[k];
   });
   if (isNew ? hasAssetData(j) : extraDirty(j)) {
-    out.extra = { header: EXTRA_HEADER, row: extraRow(analyze(j)), oldKey: isNew ? null : [s_(y.seq), s_(y.name)], base: isNew || !y.xbase ? null : y.xbase };
+    const xnames = extraHeaderFor(S.xheader);
+    out.extra = { header: xnames, row: extraRow(analyze(j), xnames), oldKey: isNew ? null : y.xkey || [s_(y.seq), s_(y.name)], base: isNew || !y.xbase ? null : y.xbase };
     out.xsig = extraSig(j);
   }
   return out;
@@ -2127,7 +2169,7 @@ function markSaved(j, plan, rowNo) {
   Object.entries(plan.sent).forEach(([k, v]) => { y.orig[k] = v; if (y.base) delete y.base[headerFor(k, header)]; });
   y.force = (y.force || []).filter((k) => !(k in plan.sent));
   y.seq = y.orig.seq; y.name = y.orig.project_name;
-  if (plan.extra) { y.hasX = true; y.xsig = plan.xsig; delete y.xbase; }
+  if (plan.extra) { y.hasX = true; y.xsig = plan.xsig; delete y.xbase; delete y.xkey; delete y.xstale; }
 }
 
 async function gasCall(action, payload) {
@@ -2239,7 +2281,10 @@ async function gasSave() {
     j = byId(); if (j) markSaved(j, plan, r.rowNo);
     importData(r.data);
     const missing = plan.missing.concat(r.missing || []);
-    const notes = ['<b>บันทึกลง Google Sheet แล้ว</b> · ' + (r.created ? 'เพิ่มแถวใหม่ที่แถว ' : 'แถว ') + esc(r.rowNo) + ' · เขียน ' + (r.written || []).length + ' ช่อง' + (r.extraSaved ? ' และข้อมูลในแท็บ “' + esc(EXTRA_SHEET) + '”' : '')];
+    const nWritten = (r.written || []).length;
+    const notes = ['<b>บันทึกลง Google Sheet แล้ว</b> · ' + (r.created ? 'เพิ่มแถวใหม่ที่แถว ' : 'แถว ') + esc(r.rowNo),
+      'แท็บ “ข้อมูลงาน”: ' + (nWritten ? 'เขียน ' + nWritten + ' ช่อง' : 'ไม่มีช่องที่แก้')];
+    if (r.extraSaved) notes.push('แท็บ “' + esc(EXTRA_SHEET) + '”: บันทึกข้อมูลค่าเสื่อมและจุดตรวจของงานนี้แล้ว');
     if ((r.overridden || []).length) notes.push('เขียนทับสูตรในช่อง: ' + esc(r.overridden.join(', ')) + ' (สูตรประจำคอลัมน์คืนได้โดยลบค่าแล้วบันทึกอีกครั้ง สูตรเฉพาะแถวให้กู้จากประวัติเวอร์ชันของชีต)');
     if ((r.restored || []).length) notes.push('คืนสูตรของชีตให้ช่อง: ' + esc(r.restored.join(', ')));
     if (missing.length) notes.push('ไม่ได้บันทึก เพราะชีตไม่มีคอลัมน์: ' + esc(missing.join(', ')));
@@ -2317,7 +2362,8 @@ function renderSaveBar() {
   if (local) { state = 'งานใหม่ ยังไม่อยู่ในชีต'; sub = 'กดบันทึกเพื่อเพิ่มเป็นแถวใหม่ในชีต “ข้อมูลงาน”'; }
   else if (j.orphan) { state = 'ไม่พบแถวของงานนี้ในชีตแล้ว'; sub = 'อาจถูกลบหรือเปลี่ยนชื่อในชีต สิ่งที่แก้ไว้ยังอยู่ในหน้านี้'; }
   else if (n) {
-    const labels = keys.map((k) => KEY_LABEL[k]).concat(xd ? ['ค่าเสื่อม/จุดตรวจ'] : []);
+    const why = !xd ? [] : extraEdited(j) ? ['ค่าเสื่อม/จุดตรวจ'] : [].concat(j.sync.xkey ? 'ชื่องานในแท็บค่าเสื่อมไม่ตรง (กดบันทึกเพื่อปรับให้ตรง)' : [], j.sync.xstale ? 'จุดยืนยันด้วยตา (กดบันทึกเพื่อแยกคอลัมน์)' : []);
+    const labels = keys.map((k) => KEY_LABEL[k]).concat(why);
     state = row + ' · ยังไม่บันทึก ' + n + ' รายการ'; sub = labels.slice(0, 5).join(', ') + (labels.length > 5 ? ' และอีก ' + (labels.length - 5) : '');
   } else if (!api.ok || !j.sync || !j.sync.base) { state = row + ' ในชีต'; sub = 'ยังไม่ได้ดึงข้อมูลรอบนี้ด้วยรหัสเข้าใช้'; }
   else { const at = new Date(S.source.at || Date.now()); state = row + ' · ตรงกับชีต'; sub = 'ดึงเมื่อ ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + ' น.'; }
@@ -2329,7 +2375,7 @@ function renderSaveBar() {
     ? '<button class="btn primary" type="button" data-act="apiAsNew"' + off + '>บันทึกเป็นแถวใหม่</button>'
     : '<button class="btn primary" type="button" data-act="apiSave" title="Ctrl+S"' + off + '>' + ICON('check') + (api.busy === 'save' ? 'กำลังบันทึก…' : 'บันทึกลง Google Sheet') + '</button>') +
     '<button class="btn" type="button" data-act="apiPull"' + off + '>' + ICON('sync') + (api.busy === 'pull' ? 'กำลังดึง…' : 'ดึงข้อมูลล่าสุด') + '</button>' +
-    (!local && (n || split.only.length || j.orphan) && api.key ? '<button class="btn sm ghost" type="button" data-act="apiRevertAsk"' + off + '>ยกเลิกการแก้ไข</button>' : '') + delBtn;
+    (!local && (keys.length || extraEdited(j) || split.only.length || j.orphan) && api.key ? '<button class="btn sm ghost" type="button" data-act="apiRevertAsk"' + off + '>ยกเลิกการแก้ไข</button>' : '') + delBtn;
   const revertBox = api.ask === 'revert' ? '<div class="confirm"><span>ทิ้งสิ่งที่แก้ในงานนี้ แล้วใช้ค่าจากชีต?</span><button class="btn sm primary" type="button" data-act="apiRevert">ใช้ค่าจากชีต</button><button class="btn sm" type="button" data-act="delNo">ไม่ใช่ตอนนี้</button></div>' : '';
   const fmt = !local && !j.orphan && j.sync && j.sync.fmt ? Object.keys(j.sync.fmt) : [];
   const fmtBox = fmt.length ? '<div class="msg warn sb-fmt"><span>อย่าเพิ่งรัน run.bat จากลิงก์ชีตสำหรับงานนี้ ชีตเก็บ ' + fmt.map((k) => esc(KEY_LABEL[k])).join(', ') + ' เป็นตัวเลข เอกสารจะพิมพ์ ' +
@@ -2362,7 +2408,7 @@ function applyImport(p, source) {
   claim((j, o) => o.source === 'sheet' && !!o.sync && o.rowNo === j.rowNo && !blank(j.seq) && norm(numStr(o.sync.seq)) === norm(numStr(j.seq)));
   const jobs = p.jobs.map((j, i) => mergeJob(j, match[i], p.extra.get(jobKey(j)), p.header));
   /* งานที่ยังไม่อยู่ในชีต และงานที่แก้ค้างไว้แต่หาแถวในชีตไม่พบ ต้องไม่หายไป */
-  const kept = prevJobs.filter((o) => !used.has(o) && (o.source === 'local' || (!o.discard && isPending(o))));
+  const kept = prevJobs.filter((o) => !used.has(o) && (o.source === 'local' || (!o.discard && (dirtyKeys(o).length > 0 || extraEdited(o)))));
   kept.forEach((o) => { if (o.source !== 'local') o.orphan = true; });
   S.jobs = jobs.concat(kept);
   if (p.people && p.people.length) S.people = p.people;
@@ -2371,6 +2417,8 @@ function applyImport(p, source) {
   S.holidays = p.holidays && p.holidays.length ? p.holidays : null;
   if (p.lists) S.lists = { ...S.lists, ...Object.fromEntries(Object.entries(p.lists).filter(([, v]) => v.length)) };
   if (p.header.length) S.header = p.header;
+  /* ผลจากสคริปต์บอกได้แน่ว่ามีแท็บหรือไม่ ไฟล์ที่เปิดเองอาจไม่มีแท็บนี้ จึงไม่ล้างหัวคอลัมน์ที่เคยรู้ */
+  if (source.kind === 'gas' || (p.xheader || []).length) S.xheader = p.xheader || [];
   S.source = source;
   if (!S.jobs.some((j) => j.id === S.selectedId)) S.selectedId = S.jobs.length ? S.jobs[0].id : null;
   touchRefs(); save();
@@ -2541,16 +2589,19 @@ async function fetchSheetViaGoogle() {
    หัวคอลัมน์ชีต · แถวค่าเสื่อมที่บันทึกลงชีต · บันทึกไฟล์รายงาน
    ===================================================================== */
 function sheetHeader() { return S.header && S.header.length ? S.header : HEADER48; }
-function extraRow(a) {
+function extraRow(a, header) {
   const j = a.job, as = { ...ASSET_DEFAULT, ...(j.asset || {}) }, m = a.asset && a.asset.model;
   const r = a.ratios;
   const pct = (x) => (x === null || x === undefined || !isFinite(x) ? '' : Math.round(x * 10000) / 100);
   const longDate = (v) => { const d = parseBESlash(v); return d ? thaiLong(d) : v; }; /* ข้อความวันที่ไทยไม่ถูกชีตแปลงเป็นวันที่ ค.ศ. */
-  return [s_(j.seq), s_(j.project_name), as.code, as.name, as.cost, as.salvage, as.life, longDate(as.start), longDate(as.asOf), BASIS_LABEL[as.basis] || '',
+  const values = [s_(j.seq), s_(j.project_name), as.code, as.name, as.cost, as.salvage, as.life, longDate(as.start), longDate(as.asOf), BASIS_LABEL[as.basis] || '',
     EOL_POLICIES[as.eol] || '', GROUP_LABEL[as.grouping] || '', as.status, as.budget, assetDocRef(j), as.prior,
     m ? m.snapshot.accumulatedCents / 100 : '', m ? m.snapshot.bookValueCents / 100 : '',
-    r ? pct(r.vsBook) : '', r ? pct(r.vsCost) : '', r ? pct(r.cumVsCost) : '',
-    Object.keys(j.checks || {}).filter((k) => j.checks[k]).join(',')];
+    r ? pct(r.vsBook) : '', r ? pct(r.vsCost) : '', r ? pct(r.cumVsCost) : ''];
+  const by = { [LEGACY_CHECK_COL]: '' };
+  values.forEach((v, i) => { const h = EXTRA_HEADER[i]; by[h] = v; if (EXTRA_ALIAS[h]) by[EXTRA_ALIAS[h]] = v; });
+  CHECK_COLUMNS.forEach(([id, name]) => { by[name] = (j.checks || {})[id] ? '✓' : ''; });
+  return header.map((h) => by[h] ?? '');
 }
 function browserDownload(filename, blob) {
   const url = URL.createObjectURL(blob);
@@ -2974,14 +3025,17 @@ function renderDepOut() {
       : '✗ พบความคลาดเคลื่อน: ' + esc(m.recon.problems.join(' · '))) + '</div></div>';
   /* คัดลอก */
   const P = S.prefs, as = { ...ASSET_DEFAULT, ...(a.job.asset || {}) };
-  const summary = ['รหัสครุภัณฑ์\t' + as.code, 'รายการ\t' + as.name, 'ราคาทุน\t' + money(m.input.costCents) + ' บาท', 'อายุการใช้งาน\t' + calculateDuration(m.input.startDate, m.input.currentDate),
-    'ค่าเสื่อมสะสม\t' + money(m.snapshot.accumulatedCents) + ' บาท', 'มูลค่าคงเหลือ\t' + money(m.snapshot.bookValueCents) + ' บาท', 'สถานะการใช้งาน\t' + as.status,
-    'แหล่งงบ\t' + as.budget, 'เลขที่เอกสาร\t' + (assetDocRef(a.job) || '-')].join('\n');
-  const acrobat = ['ไม่พบประวัติการซ่อม', P.officer_name, thaiShortFull(m.input.currentDate)].join('\n');
-  cp.innerHTML = '<div class="snip"><div class="snip-head"><span class="t">สรุปข้อมูล</span><span class="from">วางใน Excel ได้เป็น 2 คอลัมน์</span></div><textarea id="depSum" class="tall" style="min-height:200px">' + esc(summary) + '</textarea>' +
+  const summary = ['ราคาที่ได้มา\t' + money(m.input.costCents) + ' บาท', 'อายุการใช้งาน\t' + calculateDuration(m.input.startDate, m.input.currentDate),
+    'ค่าเสื่อมสะสม\t' + money(m.snapshot.accumulatedCents) + ' บาท', 'มูลค่าคงเหลือ\t' + money(m.snapshot.bookValueCents) + ' บาท', 'แหล่งงบ\t' + as.budget].join('\n');
+  const acrobat = [P.officer_name, thaiShortFull(m.input.currentDate)].join('\n');
+  /* ประวัติการซ่อม แยกกล่องคัดลอก · ถ้ากรอกค่าซ่อมสะสมก่อนหน้าไว้ ให้เตือนก่อนใช้ข้อความ "ไม่พบ" */
+  const prior = r.priorCents > 0 ? '<p class="msg warn">กรอกค่าซ่อมสะสมก่อนหน้าไว้ ' + money(r.priorCents) + ' บาท ตรวจข้อความนี้ก่อนคัดลอก</p>' : '';
+  cp.innerHTML = '<div class="snip"><div class="snip-head"><span class="t">สรุปข้อมูล</span><span class="from">วางใน Excel ได้เป็น 2 คอลัมน์</span></div><textarea id="depSum" style="min-height:140px">' + esc(summary) + '</textarea>' +
     '<button class="btn soft sm copy" type="button" data-copy-target="depSum">' + ICON('copy') + 'คัดลอก</button></div>' +
     '<div class="snip"><div class="snip-head"><span class="t">ข้อความกรอกใบแจ้งซ่อมใน Acrobat</span><span class="from">ผู้สำรวจจากตั้งค่า</span></div><textarea id="depAcro">' + esc(acrobat) + '</textarea>' +
-    '<button class="btn soft sm copy" type="button" data-copy-target="depAcro">' + ICON('copy') + 'คัดลอก</button></div>';
+    '<button class="btn soft sm copy" type="button" data-copy-target="depAcro">' + ICON('copy') + 'คัดลอก</button></div>' +
+    '<div class="snip"><div class="snip-head"><span class="t">ประวัติการซ่อม</span><span class="from">คัดลอกแยกจากชื่อผู้สำรวจ</span></div><textarea id="depHistory" aria-label="ประวัติการซ่อม">ไม่พบประวัติการซ่อม</textarea>' + prior +
+    '<button class="btn soft sm copy" type="button" data-copy-target="depHistory">' + ICON('copy') + 'คัดลอก</button></div>';
 }
 function setupCanvas(cv) {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
@@ -3755,6 +3809,7 @@ document.addEventListener('change', (e) => {
   if (t.dataset.check) {
     const j = curJob(); j.checks = j.checks || {};
     if (t.checked) j.checks[t.dataset.check] = true; else delete j.checks[t.dataset.check];
+    if (api.msg && api.msg.id === j.id && !api.conflict) api.msg = null;
     save(); refreshDocs(); renderStrip(); return;
   }
   if (t.id === 'dashFy') { dashFy = t.value; renderDash(); return; }
