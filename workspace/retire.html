@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายการครุภัณฑ์รอบริจาค</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --text: #1f2933;
+    --muted: #616e7c;
+    --line: #dde3ea;
+    --primary: #0b5cad;
+    --primary-soft: #e6f0fa;
+    --accent: #c2410c;
+    --ok: #15803d;
+    --ok-soft: #e7f6ec;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    font-size: 16px; line-height: 1.5;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* Header */
+  header.top {
+    background: var(--primary); color: #fff; padding: 20px 16px 16px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+  header.top .wrap { padding: 0; }
+  header.top h1 { margin: 0; font-size: 1.45rem; font-weight: 700; }
+  header.top p { margin: 4px 0 0; opacity: .9; font-size: .95rem; }
+
+  /* Toolbar */
+  .toolbar {
+    position: sticky; top: 0; z-index: 20; background: var(--surface);
+    border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .toolbar .wrap { padding-top: 12px; padding-bottom: 12px; display: grid; gap: 10px;
+    grid-template-columns: minmax(220px, 2fr) minmax(160px, 1.2fr) minmax(160px, 1.5fr) auto; align-items: center; }
+  .field { position: relative; }
+  .field input, .field select {
+    width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 12px; background: #fff;
+  }
+  .field input { padding-left: 38px; }
+  .field svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: transparent; }
+  .view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; height: 44px; }
+  .view-toggle button { border: 0; background: #fff; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .view-toggle button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 16px 0 12px; }
+  .meta .count { color: var(--muted); }
+  .meta .count strong { color: var(--text); }
+  .meta .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: #fff; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { border-color: #b8c2cc; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--primary); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .chk-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); user-select: none; }
+  .chk-inline input { width: 18px; height: 18px; }
+
+  /* Grid */
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 110px; }
+  .card {
+    background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden; display: flex; flex-direction: column; border: 2px solid transparent; transition: border-color .15s;
+  }
+  .card.selected { border-color: var(--ok); }
+  .thumb { position: relative; aspect-ratio: 4 / 3; background: #e9edf1; border: 0; padding: 0; display: block; width: 100%; cursor: zoom-in; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .badge {
+    position: absolute; left: 8px; top: 8px; background: rgba(17,24,39,.72); color: #fff;
+    font-size: .78rem; padding: 2px 8px; border-radius: 999px;
+  }
+  .thumb .badge.group { background: rgba(194,65,12,.88); }
+  .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-body h3 { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
+  .code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; color: var(--primary); word-break: break-all; }
+  .kv { margin: 0; font-size: .9rem; color: var(--muted); display: grid; grid-template-columns: 20px 1fr; gap: 2px 6px; }
+  .kv svg { margin-top: 3px; }
+  .note { font-size: .88rem; background: #fff7ed; color: #9a3412; border-radius: 8px; padding: 4px 8px; }
+  .card .select-btn { margin-top: auto; width: 100%; justify-content: center; height: 42px; }
+  .select-btn { border: 1px solid var(--primary); color: var(--primary); background: #fff; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
+  .select-btn.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+  /* Table */
+  .table-wrap { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; margin-bottom: 110px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
+  tr.selected td { background: var(--ok-soft); }
+  td.num { text-align: right; color: var(--muted); width: 1%; }
+  td .mini { width: 72px; height: 54px; border-radius: 6px; overflow: hidden; border: 0; padding: 0; background: #e9edf1; cursor: zoom-in; display: block; }
+  td .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  td .select-btn { height: 36px; font-size: .88rem; }
+
+  .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
+
+  /* Selection bar */
+  .selbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #102a43; color: #fff;
+    transform: translateY(110%); transition: transform .2s ease;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  }
+  .selbar.show { transform: none; }
+  .selbar .label-short { display: none; }
+  .selbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .selbar .btn { border-color: rgba(255,255,255,.3); background: transparent; color: #fff; }
+  .selbar .btn.primary { background: #fff; color: #102a43; border-color: #fff; font-weight: 600; }
+
+  /* Modal / lightbox */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.show { display: flex; }
+  .lightbox { background: rgba(0,0,0,.9); padding: 0; flex-direction: column; }
+  .lightbox img { max-width: 96vw; max-height: 82vh; object-fit: contain; }
+  .lightbox .cap { color: #fff; text-align: center; padding: 12px 16px; max-width: 900px; }
+  .lightbox .cap small { opacity: .75; display: block; }
+  .lb-btn { position: absolute; background: rgba(255,255,255,.14); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 1.6rem; line-height: 1; display: grid; place-items: center; }
+  .lb-btn:hover { background: rgba(255,255,255,.28); }
+  .lb-close { top: 12px; right: 12px; }
+  .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+
+  .modal { background: #fff; border-radius: 14px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column; }
+  .modal header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .modal header h2 { margin: 0; font-size: 1.15rem; }
+  .modal .body { padding: 16px 20px; overflow: auto; }
+  .modal footer { padding: 12px 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .modal label { font-size: .9rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  .modal input[type=text] { width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; margin-bottom: 12px; }
+  .modal textarea { width: 100%; min-height: 240px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: .9rem; resize: vertical; }
+  .sel-list { list-style: none; padding: 0; margin: 0 0 12px; }
+  .sel-list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .sel-list li span { flex: 1; font-size: .92rem; }
+  .sel-list li button { border: 0; background: none; color: var(--accent); font-size: .88rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.show { opacity: 1; }
+
+  footer.page { color: var(--muted); font-size: .85rem; text-align: center; padding: 8px 16px 24px; }
+
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {
+    .toolbar .wrap { grid-template-columns: 1fr 1fr; }
+    .toolbar .search { grid-column: 1 / -1; }
+    .toolbar .view-toggle { grid-column: 1 / -1; justify-self: start; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 560px) {
+    .toolbar { position: static; }
+    .toolbar .wrap { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    header.top h1 { font-size: 1.25rem; }
+    .selbar .label-long { display: none; }
+    .selbar .label-short { display: inline; }
+    .lb-prev, .lb-next { top: auto; bottom: 16px; transform: none; }
+  }
+  @media print {
+    .toolbar, .selbar, .meta .actions, .select-btn { display: none !important; }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>รายการครุภัณฑ์รอบริจาค</h1>
+    <p id="subtitle"></p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="field search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ค้นหาชื่อครุภัณฑ์ หรือหมายเลขครุภัณฑ์" aria-label="ค้นหา">
+    </div>
+    <div class="field"><select id="fDept" aria-label="หน่วยงานผู้ดูแล"></select></div>
+    <div class="field"><select id="fLoc" aria-label="สถานที่ตั้ง"></select></div>
+    <div class="view-toggle" role="group" aria-label="มุมมอง">
+      <button id="vCard" aria-pressed="true" title="มุมมองการ์ด">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>การ์ด
+      </button>
+      <button id="vTable" aria-pressed="false" title="มุมมองตาราง">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1"/><rect x="3" y="10.5" width="18" height="3" rx="1"/><rect x="3" y="17" width="18" height="3" rx="1"/></svg>ตาราง
+      </button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="meta">
+    <div class="count" id="count"></div>
+    <div class="actions">
+      <label class="chk-inline"><input type="checkbox" id="onlySel"> แสดงเฉพาะที่เลือก</label>
+      <button class="btn" id="selAllShown">เลือกทั้งหมดที่แสดง</button>
+      <button class="btn ghost" id="resetFilter">ล้างตัวกรอง</button>
+    </div>
+  </div>
+  <div id="list"></div>
+</main>
+
+<footer class="page" id="pageFoot"></footer>
+
+<div class="selbar" id="selbar">
+  <div class="wrap">
+    <div>เลือกแล้ว <strong id="selCount">0</strong> รายการ</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="clearSel"><span class="label-long">ล้างการเลือก</span><span class="label-short">ล้าง</span></button>
+      <button class="btn primary" id="openSummary">สรุปรายการที่เลือก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="overlay lightbox" id="lb" role="dialog" aria-modal="true" aria-label="ภาพขยาย">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="ปิด">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="ก่อนหน้า">&#8249;</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="ถัดไป">&#8250;</button>
+</div>
+
+<!-- Summary modal -->
+<div class="overlay" id="sumModal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+  <div class="modal">
+    <header>
+      <h2 id="sumTitle">สรุปรายการที่เลือก</h2>
+      <button class="btn ghost" id="sumClose" aria-label="ปิด">ปิด</button>
+    </header>
+    <div class="body">
+      <label for="reqName">ชื่อหน่วยงาน/ผู้ขอรับบริจาค (ไม่บังคับ)</label>
+      <input type="text" id="reqName" placeholder="เช่น โรงเรียน... / ชื่อผู้ติดต่อ เบอร์โทร">
+      <ul class="sel-list" id="selList"></ul>
+      <label for="sumText">ข้อความสำหรับคัดลอก (ส่ง Line / อีเมล)</label>
+      <textarea id="sumText" readonly></textarea>
+    </div>
+    <footer>
+      <button class="btn" id="dlCsv">ดาวน์โหลด .csv</button>
+      <button class="btn primary" id="copyText">คัดลอกข้อความ</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== ข้อมูลครุภัณฑ์ (สร้างอัตโนมัติจาก Book1.csv โดย build_site.py — ห้ามแก้ด้วยมือ) ===== */
+const ITEMS = [
+ {
+  "no": "1",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(1/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 1 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "59-7440-009-0001_1-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "2",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(8/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 1 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "59-7440-009-0001_8-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "3",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(2/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_2-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "4",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(3/8)",
+  "loc": "อาคารปิยชาติ ชั้น 2 230",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_3-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "5",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(4/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_4-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "6",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(5/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_5-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "7",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(6/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_6-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "8",
+  "name": "Wireless Access Pointแบบ POE",
+  "id": "59-7440-009-0001(7/8)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "59-7440-009-0001_7-8.jpg",
+  "groupImg": "59-7440-009-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "9",
+  "name": "เก้าอี้พนักพิง",
+  "id": "61-7110-006-0001(1/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-006-0001_1-5.jpg",
+  "groupImg": "61-7110-006-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "10",
+  "name": "เก้าอี้พนักพิง",
+  "id": "61-7110-006-0001(2/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-006-0001_2-5.jpg",
+  "groupImg": "61-7110-006-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "11",
+  "name": "เก้าอี้พนักพิง",
+  "id": "61-7110-006-0001(3/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-006-0001_3-5.jpg",
+  "groupImg": "61-7110-006-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "12",
+  "name": "เก้าอี้พนักพิง",
+  "id": "61-7110-006-0001(4/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-006-0001_4-5.jpg",
+  "groupImg": "61-7110-006-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "13",
+  "name": "เก้าอี้พนักพิง",
+  "id": "61-7110-006-0001(5/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-006-0001_5-5.jpg",
+  "groupImg": "61-7110-006-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "14",
+  "name": "เก้าอี้สแตนเลส ชนิดกลม แบบมีล้อเลื่อน",
+  "id": "61-7110-006-0002(3/6)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 ห้องเก็บของ",
+  "dept": "Skill Lab",
+  "img": "61-7110-006-0002_3-6.jpg",
+  "groupImg": "61-7110-006-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "15",
+  "name": "เก้าอี้สแตนเลส ชนิดกลม แบบมีล้อเลื่อน",
+  "id": "61-7110-006-0002(6/6)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 สำนักงาน",
+  "dept": "Skill Lab",
+  "img": "61-7110-006-0002_6-6.jpg",
+  "groupImg": "61-7110-006-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "16",
+  "name": "เก้าอี้สำนักงาน สำหรับห้องเรียนกลุ่มย่อย B501",
+  "id": "58-7110-602-0004(8/50)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 TBL",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "58-7110-602-0004_8-50.jpg",
+  "groupImg": "58-7110-602-0004.jpg",
+  "extra": []
+ },
+ {
+  "no": "17",
+  "name": "เก้าอี้สำหรับห้องเรียนแบบไม่มีท้าวแขน",
+  "id": "59-7110-006-0007(18/224)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "59-7110-006-0007_18-224.jpg",
+  "groupImg": "59-7110-006-0007.jpg",
+  "extra": []
+ },
+ {
+  "no": "18",
+  "name": "คอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "60-7440-001-0001(8/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 9 ห้องพักอาจารย์",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "60-7440-001-0001_8-18.jpg",
+  "groupImg": "60-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "19",
+  "name": "คอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "60-7440-001-0001(15/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "งานวิจัย ส่งเสริมและพัฒนาวิชาการ",
+  "img": "60-7440-001-0001_15-18.jpg",
+  "groupImg": "60-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "20",
+  "name": "คอมพิวเตอร์ชนิด Tablet สำหรับงานสอน",
+  "id": "58-7440-001-0023(23/23)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 9 ห้องพักอาจารย์",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "58-7440-001-0023_23-23.jpg",
+  "groupImg": "58-7440-001-0023.jpg",
+  "extra": []
+ },
+ {
+  "no": "21",
+  "name": "คอมพิวเตอร์ชนิด Tablet สำหรับงานสอน",
+  "id": "58-7440-001-0015(15/23)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 9 ห้องพักอาจารย์",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "58-7440-001-0015_15-23.jpg",
+  "groupImg": "58-7440-001-0015.jpg",
+  "extra": []
+ },
+ {
+  "no": "22",
+  "name": "คอมพิวเตอร์ชนิด Tablet สำหรับงานสอน",
+  "id": "58-7440-001-0020(20/23)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 9 ห้องพักอาจารย์",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "58-7440-001-0020_20-23.jpg",
+  "groupImg": "58-7440-001-0020.jpg",
+  "extra": []
+ },
+ {
+  "no": "23",
+  "name": "เครื่องคอมพิวเตอร์ Notebookสำหรับห้องประชุม 2 ห้อง",
+  "id": "61-7440-001-0002(2/2)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 สำนักงาน",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "61-7440-001-0002_2-2.jpg",
+  "groupImg": "61-7440-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "24",
+  "name": "เครื่องคอมพิวเตอร์ Tablet พร้อม Apple Pencil",
+  "id": "65-7440-001-0002(9/22)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "65-7440-001-0002_9-22.jpg",
+  "groupImg": "65-7440-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "25",
+  "name": "เครื่องคอมพิวเตอร์ Tablet พร้อม Apple Pencil",
+  "id": "65-7440-001-0001(13/13)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "65-7440-001-0001_13-13.jpg",
+  "groupImg": "65-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "26",
+  "name": "เครื่องคอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "65-7440-001-0001(8/13)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "65-7440-001-0001_8-13.jpg",
+  "groupImg": "65-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "27",
+  "name": "เครื่องคอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "63-7440-001-0001(13/17)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "63-7440-001-0001_13-17.jpg",
+  "groupImg": "63-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "28",
+  "name": "เครื่องคอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "63-7440-001-0001(14/17)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "63-7440-001-0001_14-17.jpg",
+  "groupImg": "63-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "29",
+  "name": "เครื่องคอมพิวเตอร์ชนิด Tablet สำหรับการเรียนการสอน",
+  "id": "63-7440-001-0001(4/17)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 9 ห้องพักอาจารย์",
+  "dept": "สำนักวิชาแพทยศาสตร์",
+  "img": "63-7440-001-0001_4-17.jpg",
+  "groupImg": "63-7440-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "30",
+  "name": "เครื่องคอมพิวเตอร์ชนิดพกพา",
+  "id": "58-7440-001-0048",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงานเลขานุการ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "58-7440-001-0048.jpg",
+  "groupImg": "58-7440-001-0048.jpg",
+  "extra": []
+ },
+ {
+  "no": "31",
+  "name": "เครื่องคอมพิวเตอร์ชนิดพกพาสำหรับการเรียนการสอน",
+  "id": "57-7440-001-0004 (3/4)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 สำนักงาน",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "57-7440-001-0004_3-4.jpg",
+  "groupImg": "57-7440-001-0004.jpg",
+  "extra": []
+ },
+ {
+  "no": "32",
+  "name": "เครื่องคิดเลข14หลัก",
+  "id": "60-7420-001-0001(2/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "60-7420-001-0001_2-2.jpg",
+  "groupImg": "60-7420-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "33",
+  "name": "เครื่องฉายLCD Projector",
+  "id": "59-6730-001-0001(1/4)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 สำนักงาน",
+  "dept": "งานบริหาร",
+  "img": "59-6730-001-0001_1-4.jpg",
+  "groupImg": "59-6730-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "34",
+  "name": "เครื่องฉายLCD Projector",
+  "id": "59-6730-001-0001(3/4)",
+  "loc": "สำนักงานวิทยาศาสตร์และเทคโนโลยีชั้นสูง ชั้น 3 ห้องปฏิบัติการ",
+  "dept": "งานวิจัย ส่งเสริมและพัฒนาวิชาการ",
+  "img": "59-6730-001-0001_3-4.jpg",
+  "groupImg": "59-6730-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "35",
+  "name": "เครื่องฉายภาพ LCD Projector",
+  "id": "60-6730-001-0001",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 GI",
+  "dept": "งานบริหาร",
+  "img": "60-6730-001-0001.jpg",
+  "groupImg": "60-6730-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "36",
+  "name": "เครื่องฉายภาพ LCD Projector",
+  "id": "58-6730-001-0002",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 สำนักงาน",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "58-6730-001-0002.jpg",
+  "groupImg": "58-6730-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "37",
+  "name": "เครื่องฉายภาพ LCD Projector พร้อมค่าติดตั้งและอุปกรณ์",
+  "id": "57-6730-001-0002",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 สำนักงาน",
+  "dept": "งานบริหาร",
+  "img": "57-6730-001-0002.jpg",
+  "groupImg": "57-6730-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "38",
+  "name": "เครื่องฉายภาพวีดีโอ ชนิด1หลอดภาพ",
+  "id": "2540-6730-001-0003",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "2540-6730-001-0003.jpg",
+  "groupImg": "2540-6730-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "39",
+  "name": "เครื่องดูดเสมหะ (Surgical Suction)",
+  "id": "64-6515-024-0001(1/4)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "64-6515-024-0001_1-4.jpg",
+  "groupImg": "64-6515-024-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "40",
+  "name": "เครื่องดูดเสมหะ (Surgical Suction)",
+  "id": "64-6515-024-0001(2/4)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "64-6515-024-0001_2-4.jpg",
+  "groupImg": "64-6515-024-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "41",
+  "name": "เครื่องดูดเสมหะ (Surgical Suction)",
+  "id": "64-6515-024-0001(3/4)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 CVS",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "64-6515-024-0001_3-4.jpg",
+  "groupImg": "64-6515-024-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "42",
+  "name": "เครื่องดูดเสมหะ (Surgical Suction)",
+  "id": "64-6515-024-0001(4/4)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "64-6515-024-0001_4-4.jpg",
+  "groupImg": "64-6515-024-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "43",
+  "name": "เครื่องดูดเสมหะ 7A-23D",
+  "id": "61-6515-024-0002(1/2)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 7 CVS",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6515-024-0002_1-2.jpg",
+  "groupImg": "61-6515-024-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "44",
+  "name": "เครื่องดูดเสมหะ 7A-23D",
+  "id": "61-6515-024-0002(2/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6515-024-0002_2-2.jpg",
+  "groupImg": "61-6515-024-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "45",
+  "name": "เครื่องดูดเสมหะ 7-EA",
+  "id": "61-6515-024-0001",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6515-024-0001.jpg",
+  "groupImg": "61-6515-024-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "46",
+  "name": "เครื่องโทรศัพท์ไร้สาย",
+  "id": "62-5805-001-0002(1/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "62-5805-001-0002_1-2.jpg",
+  "groupImg": "62-5805-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "47",
+  "name": "เครื่องโทรศัพท์ไร้สาย",
+  "id": "62-5805-001-0002(2/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "62-5805-001-0002_2-2.jpg",
+  "groupImg": "62-5805-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "48",
+  "name": "เครื่องปรับอากาศชนิดติดผนัง 9,200 BTU",
+  "id": "27-66-4120-002-0007-000002",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 Server Room",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "27-66-4120-002-0007-000002.jpg",
+  "groupImg": "27-66-4120-002-0007-000002.jpg",
+  "extra": []
+ },
+ {
+  "no": "49",
+  "name": "เครื่องพิมพ์เลเซอร์",
+  "id": "66-3610-013-0001",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 10 สำนักงาน",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "66-3610-013-0001.jpg",
+  "groupImg": "66-3610-013-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "50",
+  "name": "เครื่องสแกนลายนิ้วมือ",
+  "id": "66-7490-007-0004 (1/7)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "66-7490-007-0004_1-7.jpg",
+  "groupImg": "66-7490-007-0004.jpg",
+  "extra": []
+ },
+ {
+  "no": "51",
+  "name": "เครื่องสำรองไฟ 2KVA (UPS)",
+  "id": "63-7440-012-0002(1/4)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 8 ห้องปฏิบัติการ",
+  "dept": "งานวิจัย ส่งเสริมและพัฒนาวิชาการ",
+  "img": "63-7440-012-0002_1-4.jpg",
+  "groupImg": "63-7440-012-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "52",
+  "name": "เครื่องอ่านปฎิกิริยาไมโครเพรท (Multi Function Microplate Reader)",
+  "id": "57-6695-032-0001",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 8 ห้องปฏิบัติการ",
+  "dept": "งานวิจัย ส่งเสริมและพัฒนาวิชาการ",
+  "img": "57-6695-032-0001.jpg",
+  "groupImg": "57-6695-032-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "53",
+  "name": "จอ ทีวี ความละเอียดสูง",
+  "id": "58-7730-003-0001(1/4)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 4 A-4003",
+  "dept": "งานบริหาร",
+  "img": "58-7730-003-0001_1-4.jpg",
+  "groupImg": "58-7730-003-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "54",
+  "name": "ชุดควบคุมไมโครโฟนสำหรับห้องประชุม",
+  "id": "57-7730-007-0001(2/2)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0001_2-2.jpg",
+  "groupImg": "57-7730-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "55",
+  "name": "ชุดประชุมสำหรับประธานการประชุม",
+  "id": "57-7730-007-0002(2/2)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0002_2-2.jpg",
+  "groupImg": "57-7730-007-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "56",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(6/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_6-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "57",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(12/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_12-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "58",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(15/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_15-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "59",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(23/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_23-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "60",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(8/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_8-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "61",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(10/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_10-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "62",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(11/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_11-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "63",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(27/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_27-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "64",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(35/36)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_35-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "65",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(7/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_7-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "66",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(19/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_19-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "67",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(21/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_21-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "68",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(28/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_28-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "69",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(29/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_29-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "70",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(31/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_31-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "71",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(32/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_32-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "72",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(33/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "57-7730-007-0003_33-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "73",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(1/36)",
+  "loc": "รพ.ยาสูบ ชั้น 3 ห้องเรียน",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_1-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "74",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(4/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_4-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "75",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(16/36)",
+  "loc": "รพ.ยาสูบ ชั้น 2 ห้องเรียน",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_16-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "76",
+  "name": "ชุดประชุมสำหรับผู้ร่วมประชุม",
+  "id": "57-7730-007-0003(34/36)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบัณฑิตศึกษา",
+  "img": "57-7730-007-0003_34-36.jpg",
+  "groupImg": "57-7730-007-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "77",
+  "name": "ชุดไมค์ลอย",
+  "id": "62-5965-001-0002(4/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 5 TBL",
+  "dept": "งานส่งเสริมและสนับสนุนการศึกษา",
+  "img": "62-5965-001-0002_4-5.jpg",
+  "groupImg": "62-5965-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "78",
+  "name": "โต๊ะ 150x60x75 ซม.",
+  "id": "57-7110-702-0004(6/18)",
+  "loc": "อาคารปิยชาติ ชั้น 2 230",
+  "dept": "งานบริหาร",
+  "img": "57-7110-702-0004_6-18.jpg",
+  "groupImg": "57-7110-702-0004.jpg",
+  "extra": []
+ },
+ {
+  "no": "79",
+  "name": "โต๊ะเขียนแบบ 80x120 ซม. ปรับสูงต่ำได้",
+  "id": "61-7110-007-0001(1/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-007-0001_1-5.jpg",
+  "groupImg": "61-7110-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "80",
+  "name": "โต๊ะเขียนแบบ 80x120 ซม. ปรับสูงต่ำได้",
+  "id": "61-7110-007-0001(2/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-007-0001_2-5.jpg",
+  "groupImg": "61-7110-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "81",
+  "name": "โต๊ะเขียนแบบ 80x120 ซม. ปรับสูงต่ำได้",
+  "id": "61-7110-007-0001(3/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-007-0001_3-5.jpg",
+  "groupImg": "61-7110-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "82",
+  "name": "โต๊ะเขียนแบบ 80x120 ซม. ปรับสูงต่ำได้",
+  "id": "61-7110-007-0001(4/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-007-0001_4-5.jpg",
+  "groupImg": "61-7110-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "83",
+  "name": "โต๊ะเขียนแบบ 80x120 ซม. ปรับสูงต่ำได้",
+  "id": "61-7110-007-0001(5/5)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 A-3027",
+  "dept": "งานบริหาร",
+  "img": "61-7110-007-0001_5-5.jpg",
+  "groupImg": "61-7110-007-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "84",
+  "name": "ถังออกซิเจน 2 คิว พร้อมรถเข็น",
+  "id": "61-6530-013-0002(1/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6530-013-0002_1-2.jpg",
+  "groupImg": "61-6530-013-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "85",
+  "name": "ถังออกซิเจน 2 คิว พร้อมรถเข็น",
+  "id": "61-6530-013-0002(2/2)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6530-013-0002_2-2.jpg",
+  "groupImg": "61-6530-013-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "86",
+  "name": "ถังออกซิเจน 6 คิว พร้อมรถเข็น",
+  "id": "61-6530-013-0001",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "โครงการบริการวิชาการคลินิกการแพทย์ผสมผสาน (แผนจีน)",
+  "img": "61-6530-013-0001.jpg",
+  "groupImg": "61-6530-013-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "87",
+  "name": "โทรศัพท์ตั้งโต๊ะ",
+  "id": "59-5805-001-0001(3/10)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "59-5805-001-0001_3-10.jpg",
+  "groupImg": "59-5805-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "88",
+  "name": "โทรศัพท์ตั้งโต๊ะ",
+  "id": "59-5805-001-0001(7/10)",
+  "loc": "อาคารปิยชาติ ชั้น 2 คลังพัสดุ",
+  "dept": "งานยุทธศาสตร์และงบประมาณ",
+  "img": "59-5805-001-0001_7-10.jpg",
+  "groupImg": "59-5805-001-0001.jpg",
+  "extra": []
+ },
+ {
+  "no": "89",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(1/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_1-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "90",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(2/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_2-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "91",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(3/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_3-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "92",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(4/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_4-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "93",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(5/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_5-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "94",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(6/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_6-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "95",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(7/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_7-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "96",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(8/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_8-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "97",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(9/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_9-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "98",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(10/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_10-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "99",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(11/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_11-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "100",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(12/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_12-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "101",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(13/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_13-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "102",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(14/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_14-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "103",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(15/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_15-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "104",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(16/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_16-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "105",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(17/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_17-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "106",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(18/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_18-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "107",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(19/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_19-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "108",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(20/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_20-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "109",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(21/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_21-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "110",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(22/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_22-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "111",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(23/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_23-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "112",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(24/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_24-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "113",
+  "name": "ม่านห้องเรียน",
+  "id": "59-7230-001-0002(25/45)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 ห้องเก็บของ",
+  "dept": "งานบริหาร",
+  "img": "59-7230-001-0002_25-45.jpg",
+  "groupImg": "59-7230-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "114",
+  "name": "ไมค์ประชุมสำหรับประธาน (Chairman Unit)",
+  "id": "61-5965-001-0002",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0002.jpg",
+  "groupImg": "61-5965-001-0002.jpg",
+  "extra": []
+ },
+ {
+  "no": "115",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(1/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_1-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "116",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(2/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_2-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "117",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(3/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_3-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "118",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(4/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_4-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "119",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(5/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_5-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "120",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(6/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_6-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "121",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(7/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_7-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "122",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(8/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_8-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "123",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(9/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_9-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "124",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(10/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_10-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "125",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(14/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_14-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "126",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(16/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_16-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "127",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(17/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_17-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ },
+ {
+  "no": "128",
+  "name": "ไมค์ประชุมสำหรับผู้เข้าร่วม (Delegate Unit)",
+  "id": "61-5965-001-0003(18/18)",
+  "loc": "อาคารเรียนและปฏิบัติการรวม ชั้น 3 สำนักงานคณบดี",
+  "dept": "งานบริหาร",
+  "img": "61-5965-001-0003_18-18.jpg",
+  "groupImg": "61-5965-001-0003.jpg",
+  "extra": []
+ }
+];
+const BUILD_INFO = {"source": "Book1.csv", "builtAt": "09/12/2026 10:11", "count": 128};
+
+/* ===== ตั้งค่า ===== */
+const IMG_DIR = "web_images/";
+const NO_IMAGE = IMG_DIR + "no-image.png";
+const STORAGE_KEY = "donation-selected-v1";
+const NO_IMAGE_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">' +
+  '<rect width="400" height="300" fill="#e9edf1"/>' +
+  '<g fill="none" stroke="#9aa5b1" stroke-width="6" stroke-linejoin="round"><rect x="140" y="95" width="120" height="90" rx="8"/>' +
+  '<path d="M150 175l35-35 25 25 15-15 25 25"/><circle cx="232" cy="118" r="9"/></g>' +
+  '<text x="200" y="225" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="20" fill="#7b8794">ยังไม่มีรูปภาพ</text></svg>');
+
+/* ===== Utilities ===== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, "");
+const byId = new Map(ITEMS.map((it) => [it.id, it]));
+
+/* ลำดับรูปที่จะลอง: รูปเฉพาะชิ้น -> รูปตัวแทนชุด -> no-image.png -> SVG ในตัว */
+function candidates(it) {
+  const list = [IMG_DIR + it.img];
+  if (it.groupImg && it.groupImg !== it.img) list.push(IMG_DIR + it.groupImg);
+  list.push(NO_IMAGE, NO_IMAGE_SVG);
+  return list;
+}
+const resolved = new Map(); // id -> {src, level}  (level: item | group | none)
+function levelOf(it, src) {
+  if (src === IMG_DIR + it.img) return "item";
+  if (src === IMG_DIR + it.groupImg) return "group";
+  return "none";
+}
+function imgTag(it, cls) {
+  const r = resolved.get(it.id);
+  const src = r ? r.src : candidates(it)[0];
+  return `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-id="${esc(it.id)}" class="${cls || ""}">`;
+}
+/* จัดการรูปเสียแบบ event delegation (ทำงานกับรูปที่สร้างภายหลังด้วย) */
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.id) return;
+  const it = byId.get(img.dataset.id);
+  if (!it) return;
+  const list = candidates(it);
+  const cur = list.indexOf(img.getAttribute("src"));
+  const next = list[cur + 1];
+  if (next) img.src = next;
+}, true);
+document.addEventListener("load", (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.id) return;
+  const it = byId.get(img.dataset.id);
+  if (!it) return;
+  const src = img.getAttribute("src");
+  resolved.set(it.id, { src, level: levelOf(it, src) });
+  const badge = img.parentElement && img.parentElement.querySelector(".badge.group");
+  if (badge) badge.hidden = levelOf(it, src) !== "group";
+}, true);
+
+/* ===== สถานะการเลือก (localStorage) ===== */
+let selected = new Set();
+try { selected = new Set((JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).filter((id) => byId.has(id))); } catch (_) {}
+function saveSel() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...selected])); } catch (_) {}
+  updateSelBar();
+}
+function toggleSel(id) {
+  selected.has(id) ? selected.delete(id) : selected.add(id);
+  saveSel();
+  // อัปเดตเฉพาะองค์ประกอบที่เกี่ยวข้อง ไม่ต้อง render ใหม่ทั้งหน้า
+  document.querySelectorAll(`[data-row="${CSS.escape(id)}"]`).forEach(paintSel);
+  if ($("#onlySel").checked) render();
+}
+function paintSel(el) {
+  const on = selected.has(el.dataset.row);
+  el.classList.toggle("selected", on);
+  const b = el.querySelector(".select-btn");
+  if (b) {
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.innerHTML = on ? "&#10003; เลือกแล้ว" : "+ เลือกรายการนี้";
+  }
+}
+function updateSelBar() {
+  $("#selCount").textContent = selected.size;
+  $("#selbar").classList.toggle("show", selected.size > 0);
+}
+
+/* ===== ตัวกรอง ===== */
+const state = { q: "", dept: "", loc: "", view: "card" };
+try { const v = localStorage.getItem(STORAGE_KEY + "-view"); if (v === "table" || v === "card") state.view = v; } catch (_) {}
+
+function fillSelect(sel, label, values) {
+  const counts = {};
+  ITEMS.forEach((it) => { counts[it[values]] = (counts[it[values]] || 0) + 1; });
+  const keys = Object.keys(counts).sort((a, b) => a.localeCompare(b, "th"));
+  sel.innerHTML = `<option value="">${label} (ทั้งหมด)</option>` +
+    keys.map((k) => `<option value="${esc(k)}">${esc(k)} (${counts[k]})</option>`).join("");
+}
+function filtered() {
+  const q = norm(state.q);
+  return ITEMS.filter((it) =>
+    (!state.dept || it.dept === state.dept) &&
+    (!state.loc || it.loc === state.loc) &&
+    (!$("#onlySel").checked || selected.has(it.id)) &&
+    (!q || it._search.includes(q))
+  );
+}
+
+/* ===== Render ===== */
+const ICON_PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const ICON_ORG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>';
+let current = [];
+
+function selBtn(it) {
+  const on = selected.has(it.id);
+  return `<button class="select-btn btn ${on ? "on" : ""}" data-act="sel" data-id="${esc(it.id)}" aria-pressed="${on}">${on ? "&#10003; เลือกแล้ว" : "+ เลือกรายการนี้"}</button>`;
+}
+function extraNotes(it) {
+  return (it.extra || []).map(([k, v]) => `<div class="note"><strong>${esc(k)}:</strong> ${esc(v)}</div>`).join("");
+}
+function renderCards(items) {
+  return `<div class="grid">` + items.map((it, i) => `
+    <article class="card ${selected.has(it.id) ? "selected" : ""}" data-row="${esc(it.id)}">
+      <button class="thumb" data-act="zoom" data-idx="${i}" aria-label="ขยายรูป ${esc(it.name)}">
+        ${imgTag(it)}
+        <span class="badge">ลำดับ ${esc(it.no)}</span>
+        <span class="badge group" style="top:auto;bottom:8px" hidden>รูปตัวแทนชุด</span>
+      </button>
+      <div class="card-body">
+        <h3>${esc(it.name)}</h3>
+        <div class="code">${esc(it.id)}</div>
+        <p class="kv">${ICON_PIN}<span>${esc(it.loc)}</span>${ICON_ORG}<span>${esc(it.dept)}</span></p>
+        ${extraNotes(it)}
+        ${selBtn(it)}
+      </div>
+    </article>`).join("") + `</div>`;
+}
+function renderTable(items) {
+  const extraKeys = [...new Set(ITEMS.flatMap((it) => (it.extra || []).map(([k]) => k)))];
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>ลำดับ</th><th>รูป</th><th>ชื่อครุภัณฑ์</th><th>หมายเลขครุภัณฑ์</th><th>สถานที่ตั้ง</th><th>หน่วยงานผู้ดูแล</th>${extraKeys.map((k) => `<th>${esc(k)}</th>`).join("")}<th></th></tr></thead>
+    <tbody>` + items.map((it, i) => {
+      const ex = Object.fromEntries(it.extra || []);
+      return `<tr class="${selected.has(it.id) ? "selected" : ""}" data-row="${esc(it.id)}">
+        <td class="num">${esc(it.no)}</td>
+        <td><button class="mini" data-act="zoom" data-idx="${i}" aria-label="ขยายรูป">${imgTag(it)}</button></td>
+        <td>${esc(it.name)}</td>
+        <td class="code">${esc(it.id)}</td>
+        <td>${esc(it.loc)}</td>
+        <td>${esc(it.dept)}</td>
+        ${extraKeys.map((k) => `<td>${esc(ex[k] || "")}</td>`).join("")}
+        <td>${selBtn(it)}</td>
+      </tr>`;
+    }).join("") + `</tbody></table></div>`;
+}
+function render() {
+  current = filtered();
+  $("#count").innerHTML = `แสดง <strong>${current.length}</strong> จาก ${ITEMS.length} รายการ`;
+  $("#list").innerHTML = current.length
+    ? (state.view === "table" ? renderTable(current) : renderCards(current))
+    : `<div class="empty">ไม่พบรายการที่ตรงกับเงื่อนไข</div>`;
+  $("#vCard").setAttribute("aria-pressed", state.view === "card");
+  $("#vTable").setAttribute("aria-pressed", state.view === "table");
+}
+
+/* ===== Lightbox ===== */
+let lbIdx = -1;
+function openLb(i) {
+  lbIdx = i;
+  const it = current[i];
+  if (!it) return;
+  const img = $("#lbImg");
+  img.dataset.id = it.id;
+  const r = resolved.get(it.id);
+  img.src = r ? r.src : candidates(it)[0];
+  img.alt = it.name;
+  $("#lbCap").innerHTML = `${esc(it.name)}<small>${esc(it.id)} · ${esc(it.loc)} · ${esc(it.dept)} (${i + 1}/${current.length})</small>`;
+  $("#lb").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeOverlay(el) { el.classList.remove("show"); document.body.style.overflow = ""; }
+function stepLb(d) { if (current.length) openLb((lbIdx + d + current.length) % current.length); }
+
+/* ===== Summary ===== */
+function selectedItems() { return ITEMS.filter((it) => selected.has(it.id)); }
+function buildText() {
+  const items = selectedItems();
+  const who = $("#reqName").value.trim();
+  const d = new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
+  let t = `ขอรับบริจาคครุภัณฑ์ จำนวน ${items.length} รายการ\n`;
+  if (who) t += `ผู้ขอรับ: ${who}\n`;
+  t += `วันที่: ${d}\n\n`;
+  items.forEach((it, i) => {
+    t += `${i + 1}. ${it.name}\n   หมายเลข: ${it.id}\n   สถานที่ตั้ง: ${it.loc}\n   หน่วยงานผู้ดูแล: ${it.dept}\n`;
+  });
+  // สรุปจำนวนตามชื่อครุภัณฑ์
+  const g = {};
+  items.forEach((it) => { g[it.name] = (g[it.name] || 0) + 1; });
+  t += `\nสรุปตามประเภท:\n` + Object.entries(g).map(([k, v]) => `- ${k}: ${v} รายการ`).join("\n");
+  return t;
+}
+function renderSummary() {
+  const items = selectedItems();
+  $("#selList").innerHTML = items.map((it) =>
+    `<li><span><strong>${esc(it.no)}.</strong> ${esc(it.name)} <span class="code">${esc(it.id)}</span></span><button data-act="unsel" data-id="${esc(it.id)}">นำออก</button></li>`).join("")
+    || `<li><span>ยังไม่ได้เลือกรายการ</span></li>`;
+  $("#sumText").value = items.length ? buildText() : "";
+  $("#copyText").disabled = $("#dlCsv").disabled = !items.length;
+}
+function csvCell(v) { v = String(v ?? ""); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
+function downloadCsv() {
+  const items = selectedItems();
+  const who = $("#reqName").value.trim();
+  const head = ["ลำดับ", "ชื่อครุภัณฑ์", "หมายเลขครุภัณฑ์", "สถานที่ตั้ง", "หน่วยงานผู้ดูแล", "ผู้ขอรับ"];
+  const rows = items.map((it) => [it.no, it.name, it.id, it.loc, it.dept, who]);
+  const csv = "﻿" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n"); // BOM ให้ Excel อ่านภาษาไทยถูก
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = URL.createObjectURL(blob);
+  a.download = `รายการขอรับบริจาค_${stamp}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function copyText() {
+  const ta = $("#sumText");
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (_) { ta.removeAttribute("readonly"); ta.select(); document.execCommand("copy"); ta.setAttribute("readonly", ""); }
+  toast("คัดลอกข้อความแล้ว");
+}
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ===== Events ===== */
+let qT;
+$("#q").addEventListener("input", (e) => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
+$("#fDept").addEventListener("change", (e) => { state.dept = e.target.value; render(); });
+$("#fLoc").addEventListener("change", (e) => { state.loc = e.target.value; render(); });
+$("#onlySel").addEventListener("change", render);
+$("#resetFilter").addEventListener("click", () => {
+  state.q = state.dept = state.loc = ""; $("#q").value = ""; $("#fDept").value = ""; $("#fLoc").value = ""; $("#onlySel").checked = false; render();
+});
+$("#selAllShown").addEventListener("click", () => { current.forEach((it) => selected.add(it.id)); saveSel(); render(); toast(`เลือก ${current.length} รายการที่แสดงแล้ว`); });
+function setView(v) { state.view = v; try { localStorage.setItem(STORAGE_KEY + "-view", v); } catch (_) {} render(); }
+$("#vCard").addEventListener("click", () => setView("card"));
+$("#vTable").addEventListener("click", () => setView("table"));
+
+$("#list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  if (b.dataset.act === "sel") toggleSel(b.dataset.id);
+  if (b.dataset.act === "zoom") openLb(+b.dataset.idx);
+});
+$("#clearSel").addEventListener("click", () => {
+  if (!confirm(`ล้างรายการที่เลือกทั้งหมด ${selected.size} รายการ?`)) return;
+  selected.clear(); saveSel(); render();
+});
+$("#openSummary").addEventListener("click", () => { renderSummary(); $("#sumModal").classList.add("show"); document.body.style.overflow = "hidden"; });
+$("#sumClose").addEventListener("click", () => closeOverlay($("#sumModal")));
+$("#sumModal").addEventListener("click", (e) => {
+  if (e.target.id === "sumModal") closeOverlay($("#sumModal"));
+  const b = e.target.closest('[data-act="unsel"]');
+  if (b) { selected.delete(b.dataset.id); saveSel(); renderSummary(); render(); }
+});
+$("#reqName").addEventListener("input", () => { if (selected.size) $("#sumText").value = buildText(); });
+$("#copyText").addEventListener("click", copyText);
+$("#dlCsv").addEventListener("click", downloadCsv);
+
+$("#lbClose").addEventListener("click", () => closeOverlay($("#lb")));
+$("#lbPrev").addEventListener("click", () => stepLb(-1));
+$("#lbNext").addEventListener("click", () => stepLb(1));
+$("#lb").addEventListener("click", (e) => { if (e.target.id === "lb") closeOverlay($("#lb")); });
+let tx = null;
+$("#lb").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+$("#lb").addEventListener("touchend", (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) stepLb(dx < 0 ? 1 : -1); tx = null; });
+document.addEventListener("keydown", (e) => {
+  if ($("#lb").classList.contains("show")) {
+    if (e.key === "Escape") closeOverlay($("#lb"));
+    if (e.key === "ArrowLeft") stepLb(-1);
+    if (e.key === "ArrowRight") stepLb(1);
+  } else if (e.key === "Escape" && $("#sumModal").classList.contains("show")) closeOverlay($("#sumModal"));
+});
+
+/* ===== Init ===== */
+ITEMS.forEach((it) => { it._search = norm([it.name, it.id, it.img, it.loc, it.dept].join(" ")); });
+fillSelect($("#fDept"), "หน่วยงานผู้ดูแล", "dept");
+fillSelect($("#fLoc"), "สถานที่ตั้ง", "loc");
+const nDept = new Set(ITEMS.map((i) => i.dept)).size, nName = new Set(ITEMS.map((i) => i.name)).size;
+$("#subtitle").textContent = `ทั้งหมด ${ITEMS.length} รายการ · ${nName} ประเภท · ${nDept} หน่วยงาน — กดรูปเพื่อขยาย, กด "+ เลือกรายการนี้" แล้วกด "สรุปรายการที่เลือก" เพื่อส่งคำขอ`;
+if (BUILD_INFO.builtAt) $("#pageFoot").textContent = `ข้อมูลจาก ${BUILD_INFO.source} · ปรับปรุงเมื่อ ${BUILD_INFO.builtAt}`;
+updateSelBar();
+render();
+</script>
+</body>
+</html>
