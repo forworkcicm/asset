@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Dashboard ค่าเช่าเครื่องถ่ายเอกสาร</title>
+<title>Dashboard ค่าเช่าเครื่องถ่ายเอกสารและสต็อกกระดาษ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
@@ -18,14 +18,14 @@
   --surface-2: #fff5ee;
   --panel: #fffaf6;
   --sunk: #faeee7;
-  
+
   --ink: #282421;
   --ink-2: #524741;
   --muted: #8c7b72;
-  
+
   --line: rgb(255 233 218 / 90%);
   --line-2: #f2d4c2;
-  
+
   --accent: #ff6900;
   --accent-ink: #ffffff;
   --accent-soft: #ffdfca;
@@ -37,7 +37,7 @@
   --s2: #f5a623;
   --s3: #e65100;
   --inv: #423630;
-  
+
   --good: #3b873e;
   --warn: #d97706;
   --bad: #e03e2d;
@@ -67,7 +67,7 @@ body{
   font-size:14.5px;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
-  background-image: 
+  background-image:
     radial-gradient(circle at 10% 0%, rgb(255 225 204 / 45%), transparent 40%),
     radial-gradient(circle at 90% 20%, rgb(255 238 225 / 60%), transparent 35%);
   background-attachment: fixed;
@@ -76,10 +76,11 @@ body{
 .wrap{max-width:1240px;margin:0 auto;padding:10px 24px 80px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hide{display:none!important}
 
 /* Header */
 header{
-  padding:24px 0 16px;
+  padding:24px 0 14px;
   display:flex;
   flex-wrap:wrap;
   gap:12px 20px;
@@ -136,6 +137,52 @@ header button{
 }
 header button:hover{background:var(--orange-soft);border-color:var(--orange)}
 
+/* Navigation Tabs */
+.tabs{
+  display:inline-flex;
+  gap:6px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:5px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow-sm);
+}
+.tab{
+  font:inherit;
+  font-size:13.5px;
+  font-weight:600;
+  padding:8px 18px;
+  border-radius:10px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:all .2s;
+}
+.tab:hover{color:var(--ink);background:var(--surface-2)}
+.tab.on{
+  background:var(--orange);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(255,105,0,0.22);
+}
+.tab .badge{
+  font-size:11px;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:99px;
+  background:var(--panel);
+  color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.tab.on .badge{
+  background:rgba(255,255,255,0.22);
+  color:#fff;
+}
+
 /* Sticky Filter Bar */
 .filters{
   display:flex;
@@ -169,7 +216,7 @@ header button:hover{background:var(--orange-soft);border-color:var(--orange)}
   transition:border-color .2s, box-shadow .2s;
 }
 .fl select:focus{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px rgba(255,105,0,0.12)}
-#clr{
+.clrbtn{
   margin-left:auto;
   align-self:flex-end;
   font:inherit;
@@ -183,11 +230,11 @@ header button:hover{background:var(--orange-soft);border-color:var(--orange)}
   cursor:pointer;
   transition:all .2s;
 }
-#clr:hover{background:var(--orange);color:#fff}
+.clrbtn:hover{background:var(--orange);color:#fff}
 .fcount{font-size:12.5px;color:var(--muted);align-self:flex-end;padding-bottom:8px}
 
 /* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
 .kpi{
   background:linear-gradient(180deg, var(--surface) 0%, var(--panel) 100%);
   border:1px solid var(--line);
@@ -205,11 +252,15 @@ header button:hover{background:var(--orange-soft);border-color:var(--orange)}
 }
 .kpi .k{font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px;letter-spacing:-.01em}
 .kpi .v{font-size:22px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2;display:block;color:var(--ink)}
+.kpi .v.sm{font-size:16px;letter-spacing:-.01em;line-height:1.35}
 .kpi .v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
-.kpi .d{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .d{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;display:block}
 .kpi.hi{border-color:var(--bad-line);background:linear-gradient(180deg, var(--surface) 0%, var(--bad-bg) 100%)}
 .kpi.hi::after{background:var(--bad)}
 .kpi.hi .v{color:var(--bad)}
+.kpi.ok{border-color:#c6e6cb;background:linear-gradient(180deg, var(--surface) 0%, var(--good-bg) 100%)}
+.kpi.ok::after{background:var(--good)}
+.kpi.ok .v{color:var(--good)}
 
 /* Grid & Cards */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
@@ -247,6 +298,7 @@ header button:hover{background:var(--orange-soft);border-color:var(--orange)}
 .legend span{display:inline-flex;align-items:center}
 .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;flex-shrink:0}
 .legend i.ln{height:3px;border-radius:2px;width:16px;margin-right:6px}
+.legend i.dash{height:0;border-top:2px dashed var(--bad);width:16px;margin-right:6px;border-radius:0}
 .chart{
   overflow-x:auto;
   -webkit-overflow-scrolling:touch;
@@ -265,6 +317,7 @@ svg{display:block;max-width:100%;height:auto}
   -webkit-overflow-scrolling:touch;
 }
 table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:860px}
+#p-tbl{min-width:780px}
 th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 th{
   font-size:11.5px;
@@ -280,11 +333,14 @@ th{
 th:hover{color:var(--orange)}
 th.s::after{content:" ▾";font-size:9px;color:var(--orange)}
 th.s.asc::after{content:" ▴";color:var(--orange)}
-td:nth-child(-n+6),th:nth-child(-n+6){text-align:left}
+#tbl td:nth-child(-n+6),#tbl th:nth-child(-n+6){text-align:left}
+#p-tbl th.l,#p-tbl td.l{text-align:left}
+#p-tbl th.r,#p-tbl td.r{text-align:right}
 td:first-child,th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 th:first-child{z-index:3;background:var(--panel)}
 tbody tr:hover td:first-child{background:var(--surface-2)}
 tbody tr:hover{background:var(--surface-2)}
+.td-wrap{max-width:340px;white-space:normal;line-height:1.4}
 
 /* Status Pills */
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
@@ -326,7 +382,7 @@ tbody tr:hover{background:var(--surface-2)}
   transition:opacity .1s;
   z-index:60;
   white-space:pre;
-  max-width:320px;
+  max-width:340px;
   box-shadow:0 8px 24px rgba(0,0,0,0.2);
   font-variant-numeric:tabular-nums;
 }
@@ -376,7 +432,7 @@ tbody tr:hover{background:var(--surface-2)}
 
 @media (max-width: 768px) {
   .wrap { padding: 8px 14px 60px; }
-  
+
   header {
     flex-direction: column;
     align-items: flex-start;
@@ -387,7 +443,17 @@ tbody tr:hover{background:var(--surface-2)}
     width: 100%;
     justify-content: space-between;
   }
-  
+  .tabs {
+    display: flex;
+    width: 100%;
+  }
+  .tab {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
   .filters {
     padding: 12px;
     gap: 8px;
@@ -403,7 +469,7 @@ tbody tr:hover{background:var(--surface-2)}
     font-size: 13.5px;
     padding: 8px 10px;
   }
-  #clr {
+  .clrbtn {
     width: 100%;
     text-align: center;
     padding: 9px;
@@ -415,7 +481,7 @@ tbody tr:hover{background:var(--surface-2)}
     padding-bottom: 2px;
     font-size: 11.5px;
   }
-  
+
   .kpis {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
@@ -427,7 +493,7 @@ tbody tr:hover{background:var(--surface-2)}
   .kpi .v {
     font-size: 18px;
   }
-  
+
   .card {
     padding: 15px 14px;
     border-radius: 16px;
@@ -435,11 +501,11 @@ tbody tr:hover{background:var(--surface-2)}
   }
   .card h2 { font-size: 14px; }
   .card .q { font-size: 11.5px; margin-bottom: 12px; }
-  
+
   .chart svg {
     min-width: 540px;
   }
-  
+
   .rowhead {
     flex-direction: column;
     align-items: flex-start;
@@ -472,113 +538,196 @@ tbody tr:hover{background:var(--surface-2)}
     <button id="reload" type="button">โหลดข้อมูลใหม่</button></span>
 </header>
 
-<div id="errbox"></div>
+<nav class="tabs" role="tablist" aria-label="เลือกมุมมองข้อมูล">
+  <button class="tab on" id="tab-meter" role="tab" aria-selected="true" data-v="meter" type="button">
+    ค่าเช่าเครื่องถ่ายเอกสาร <span class="badge" id="cnt-meter">—</span>
+  </button>
+  <button class="tab" id="tab-paper" role="tab" aria-selected="false" data-v="paper" type="button">
+    สต็อกและเบิกกระดาษ <span class="badge" id="cnt-paper">—</span>
+  </button>
+</nav>
 
-<div class="filters" id="filters">
-  <div class="fl"><label for="f-fy">ปีงบประมาณ</label><select id="f-fy"></select></div>
-  <div class="fl"><label for="f-mon">เดือน</label><select id="f-mon"></select></div>
-  <div class="fl"><label for="f-place">สถานที่</label><select id="f-place"></select></div>
-  <div class="fl"><label for="f-dept">หน่วยงาน</label><select id="f-dept"></select></div>
-  <div class="fl"><label for="f-type">ประเภทงานพิมพ์</label><select id="f-type"></select></div>
-  <div class="fl"><label for="f-chk">สถานะตรวจสอบ</label><select id="f-chk"></select></div>
-  <span class="fcount" id="fcount"></span>
-  <button id="clr" type="button">ล้างตัวกรอง</button>
-</div>
+<!-- ==================== TAB 1: ค่าเช่าเครื่องถ่ายเอกสาร ==================== -->
+<section id="v-meter">
+  <div id="errbox"></div>
 
-<div class="kpis" id="kpis"></div>
-
-<div class="card">
-  <h2>แนวโน้มการใช้งานรายเดือน แยกตามประเภทงานพิมพ์</h2>
-  <p class="q">เปรียบเทียบแนวโน้มปริมาณการใช้งานในแต่ละเดือนแยกตามประเภทงานพิมพ์ · หน่วยเป็นยอดใช้สุทธิ (แผ่น) · เรียงตามปีงบประมาณ ต.ค. ถึง ก.ย.</p>
-  <div class="legend">
-    <span><i class="ln" style="background:var(--s1)"></i>ขาว-ดำ (เครื่องขาว-ดำ)</span>
-    <span><i class="ln" style="background:var(--s2)"></i>ขาว-ดำ (เครื่องสี)</span>
-    <span><i class="ln" style="background:var(--s3)"></i>สี (เครื่องสี)</span>
+  <div class="filters" id="filters">
+    <div class="fl"><label for="f-fy">ปีงบประมาณ</label><select id="f-fy"></select></div>
+    <div class="fl"><label for="f-mon">เดือน</label><select id="f-mon"></select></div>
+    <div class="fl"><label for="f-place">สถานที่</label><select id="f-place"></select></div>
+    <div class="fl"><label for="f-dept">หน่วยงาน</label><select id="f-dept"></select></div>
+    <div class="fl"><label for="f-type">ประเภทงานพิมพ์</label><select id="f-type"></select></div>
+    <div class="fl"><label for="f-chk">สถานะตรวจสอบ</label><select id="f-chk"></select></div>
+    <span class="fcount" id="fcount"></span>
+    <button id="clr" class="clrbtn" type="button">ล้างตัวกรอง</button>
   </div>
-  <div class="chart" id="c-trend"></div>
-</div>
 
-<div class="grid">
-  <div class="card" style="margin:0">
-    <h2>ยอดเงินตามหน่วยงาน</h2>
-    <p class="q">หน่วยงานใดใช้งบมากที่สุด และยอดใบแจ้งต่างจากยอดคำนวณหรือไม่</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>แนวโน้มการใช้งานรายเดือน แยกตามประเภทงานพิมพ์</h2>
+    <p class="q">เปรียบเทียบแนวโน้มปริมาณการใช้งานในแต่ละเดือนแยกตามประเภทงานพิมพ์ · หน่วยเป็นยอดใช้สุทธิ (แผ่น) · เรียงตามปีงบประมาณ ต.ค. ถึง ก.ย.</p>
     <div class="legend">
-      <span><i style="background:var(--s1)"></i>ยอดเบิกคำนวณ</span>
-      <span><i style="background:var(--inv)"></i>ใบแจ้งหนี้</span>
+      <span><i class="ln" style="background:var(--s1)"></i>ขาว-ดำ (เครื่องขาว-ดำ)</span>
+      <span><i class="ln" style="background:var(--s2)"></i>ขาว-ดำ (เครื่องสี)</span>
+      <span><i class="ln" style="background:var(--s3)"></i>สี (เครื่องสี)</span>
     </div>
-    <div class="chart" id="c-dept"></div>
+    <div class="chart" id="c-trend"></div>
   </div>
-  <div class="card" style="margin:0">
-    <h2>เครื่องที่ใช้กระดาษมากที่สุด</h2>
-    <p class="q">หนึ่งแท่งคือหนึ่งเครื่อง แสดงชื่อหน่วยงานที่ใช้ · หน่วยงานที่มีหลายเครื่องจะต่อท้ายด้วยเลขท้ายรหัส · ชี้ที่แท่งเพื่อดูรหัสเครื่องเต็ม · หน่วยเป็นยอดใช้สุทธิ (แผ่น)</p>
+
+  <div class="grid">
+    <div class="card" style="margin:0">
+      <h2>ยอดเงินตามหน่วยงาน</h2>
+      <p class="q">หน่วยงานใดใช้งบมากที่สุด และยอดใบแจ้งต่างจากยอดคำนวณหรือไม่</p>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>ยอดเบิกคำนวณ</span>
+        <span><i style="background:var(--inv)"></i>ใบแจ้งหนี้</span>
+      </div>
+      <div class="chart" id="c-dept"></div>
+    </div>
+    <div class="card" style="margin:0">
+      <h2>เครื่องที่ใช้กระดาษมากที่สุด</h2>
+      <p class="q">หนึ่งแท่งคือหนึ่งเครื่อง แสดงชื่อหน่วยงานที่ใช้ · หน่วยงานที่มีหลายเครื่องจะต่อท้ายด้วยเลขท้ายรหัส · ชี้ที่แท่งเพื่อดูรหัสเครื่องเต็ม · หน่วยเป็นยอดใช้สุทธิ (แผ่น)</p>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>เครื่องขาว-ดำ</span>
+        <span><i style="background:var(--s3)"></i>เครื่องสี</span>
+      </div>
+      <div class="chart" id="c-mc"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="margin:0">
+      <h2>สัดส่วนประเภทงานพิมพ์รายเดือน</h2>
+      <p class="q">ปริมาณกระดาษส่วนใหญ่มาจากงานประเภทใด · หน่วยเป็นยอดใช้สุทธิ (แผ่น)</p>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>ขาว-ดำ (เครื่องขาว-ดำ)</span>
+        <span><i style="background:var(--s2)"></i>ขาว-ดำ (เครื่องสี)</span>
+        <span><i style="background:var(--s3)"></i>สี (เครื่องสี)</span>
+      </div>
+      <div class="chart" id="c-mix"></div>
+    </div>
+    <div class="card" style="margin:0">
+      <h2>การใช้งานตามสถานที่และเดือน</h2>
+      <p class="q">สถานที่ใดใช้สูงผิดปกติในเดือนไหน · สีเข้มคือยอดใช้สุทธิสูง</p>
+      <div class="legend" id="hm-leg"></div>
+      <div class="chart" id="c-heat"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rowhead">
+      <div><h2 style="margin:0">รายละเอียดรายการ</h2>
+        <p class="q" style="margin:0">คลิกหัวคอลัมน์เพื่อเรียงลำดับ · เริ่มต้นเรียงตามผลต่างสูงสุด</p></div>
+      <span class="sp"><button id="exp" type="button">ดาวน์โหลด CSV</button></span>
+    </div>
+    <div class="tbl"><table id="tbl"></table></div>
+  </div>
+
+  <div class="note" id="formulanote"></div>
+</section>
+
+<!-- ==================== TAB 2: สต็อกและเบิกกระดาษ ==================== -->
+<section id="v-paper" class="hide">
+  <div id="p-errbox"></div>
+
+  <div class="filters" id="p-filters">
+    <div class="fl"><label for="pf-fy">ปีงบประมาณ</label><select id="pf-fy"></select></div>
+    <div class="fl"><label for="pf-mon">เดือน</label><select id="pf-mon"></select></div>
+    <div class="fl"><label for="pf-dept">หน่วยงาน</label><select id="pf-dept"></select></div>
+    <div class="fl"><label for="pf-rec">ผู้รับ</label><select id="pf-rec"></select></div>
+    <div class="fl"><label for="pf-kind">ประเภทรายการ</label><select id="pf-kind"></select></div>
+    <span class="fcount" id="pfcount"></span>
+    <button id="p-clr" class="clrbtn" type="button">ล้างตัวกรอง</button>
+  </div>
+
+  <div class="kpis" id="p-kpis"></div>
+
+  <div class="card">
+    <h2>ความเคลื่อนไหวสต็อกกระดาษรายเดือน</h2>
+    <p class="q" id="pmon-q">เปรียบเทียบจำนวนรับเข้า จำนวนเบิกจ่าย และยอดคงเหลือปลายเดือน · ชี้ที่แท่งหรือจุดเพื่อดูรายละเอียด</p>
+    <div class="legend" id="pmon-leg"></div>
+    <div class="chart" id="c-pmon"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="margin:0">
+      <h2>ปริมาณเบิกกระดาษตามหน่วยงาน</h2>
+      <p class="q">หน่วยงานใดเบิกกระดาษมากที่สุด และคิดเป็นสัดส่วนกี่เปอร์เซ็นต์ของยอดเบิกทั้งหมด</p>
+      <div class="chart" id="c-pdept"></div>
+    </div>
+    <div class="card" style="margin:0">
+      <h2>ปริมาณเบิกกระดาษตามผู้รับ</h2>
+      <p class="q">สรุปจำนวนที่เบิกและจำนวนครั้งแยกตามผู้รับกระดาษ</p>
+      <div class="chart" id="c-prec"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>เปรียบเทียบการเบิกกระดาษ กับ ยอดใช้งานเครื่องถ่ายเอกสารรายเดือน</h2>
+    <p class="q">เทียบจำนวนกระดาษที่เบิก (แกนซ้าย) กับจำนวนแผ่นรวมจากมิเตอร์เครื่องถ่ายเอกสารก่อนหักเสีย 3% (แกนขวา) เพื่อตรวจสอบความสอดคล้อง</p>
     <div class="legend">
-      <span><i style="background:var(--s1)"></i>เครื่องขาว-ดำ</span>
-      <span><i style="background:var(--s3)"></i>เครื่องสี</span>
+      <span><i style="background:var(--s1)"></i>จำนวนเบิกกระดาษ (<span class="punit"></span>)</span>
+      <span><i class="ln" style="background:var(--inv)"></i>จำนวนแผ่นรวมตามมิเตอร์ (แผ่น)</span>
     </div>
-    <div class="chart" id="c-mc"></div>
+    <div class="chart" id="c-pvs"></div>
   </div>
-</div>
 
-<div class="grid">
-  <div class="card" style="margin:0">
-    <h2>สัดส่วนประเภทงานพิมพ์รายเดือน</h2>
-    <p class="q">ปริมาณกระดาษส่วนใหญ่มาจากงานประเภทใด · หน่วยเป็นยอดใช้สุทธิ (แผ่น)</p>
-    <div class="legend">
-      <span><i style="background:var(--s1)"></i>ขาว-ดำ (เครื่องขาว-ดำ)</span>
-      <span><i style="background:var(--s2)"></i>ขาว-ดำ (เครื่องสี)</span>
-      <span><i style="background:var(--s3)"></i>สี (เครื่องสี)</span>
+  <div class="card">
+    <div class="rowhead">
+      <div><h2 style="margin:0">ประวัติการรับ-จ่ายกระดาษ</h2>
+        <p class="q" style="margin:0">คลิกหัวคอลัมน์เพื่อเรียงลำดับ · เริ่มต้นเรียงจากรายการล่าสุด</p></div>
+      <span class="sp"><button id="p-exp" type="button">ดาวน์โหลด CSV</button></span>
     </div>
-    <div class="chart" id="c-mix"></div>
+    <div class="tbl"><table id="p-tbl"></table></div>
   </div>
-  <div class="card" style="margin:0">
-    <h2>การใช้งานตามสถานที่และเดือน</h2>
-    <p class="q">สถานที่ใดใช้สูงผิดปกติในเดือนไหน · สีเข้มคือยอดใช้สุทธิสูง</p>
-    <div class="legend" id="hm-leg"></div>
-    <div class="chart" id="c-heat"></div>
-  </div>
-</div>
 
-<div class="card">
-  <div class="rowhead">
-    <div><h2 style="margin:0">รายละเอียดรายการ</h2>
-      <p class="q" style="margin:0">คลิกหัวคอลัมน์เพื่อเรียงลำดับ · เริ่มต้นเรียงตามผลต่างสูงสุด</p></div>
-    <span class="sp"><button id="exp" type="button">ดาวน์โหลด CSV</button></span>
-  </div>
-  <div class="tbl"><table id="tbl"></table></div>
-</div>
-
-<div class="note" id="formulanote"></div>
+  <div class="note" id="p-note"></div>
+</section>
 </div>
 
 <script>
 /* ==================== ตั้งค่าแหล่งข้อมูล ====================
    หน้านี้เป็น HTML ล้วน ใช้ได้กับ GitHub Pages หรือเว็บโฮสต์ใดก็ได้ ไม่ต้องมี PHP
-   ระบบจะไล่ลองทีละแหล่งตามลำดับด้านล่าง แหล่งไหนอ่านได้ก่อนก็ใช้แหล่งนั้น
+   ดึงข้อมูล 2 แท็บจาก Google Sheet เดียวกัน: บันทึกมิเตอร์ + เบิกกระดาษ
    ============================================================ */
 const CFG = {
-  sheetId : '1epiIfBG3FE29f7RwsOZF8rozIpXWTMMqczl5Xvc57Y4',
-  gid     : '2041319209',        // รหัสแท็บ บันทึกมิเตอร์ (เลขท้าย URL หลัง #gid=)
-  pubCsv  : '',                  // ถ้าใช้วิธี ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ > CSV ให้วางลิงก์เต็มตรงนี้
-  localCsv: 'data.csv'           // ไฟล์สำรองที่วางไว้โฟลเดอร์เดียวกัน ใช้เมื่อต่อ Google ไม่ได้
+  sheetId      : '1epiIfBG3FE29f7RwsOZF8rozIpXWTMMqczl5Xvc57Y4',
+  gid          : '2041319209', // รหัสแท็บ บันทึกมิเตอร์
+  paperGid     : '1772455892', // รหัสแท็บ เบิกกระดาษ
+  pubCsv       : '',           // ลิงก์เผยแพร่ CSV ของ บันทึกมิเตอร์ (ถ้าใช้)
+  paperPubCsv  : '',           // ลิงก์เผยแพร่ CSV ของ เบิกกระดาษ (ถ้าใช้)
+  localCsv     : 'data.csv',   // ไฟล์สำรอง บันทึกมิเตอร์
+  paperLocalCsv: 'paper.csv',  // ไฟล์สำรอง เบิกกระดาษ
+  paperUnit    : 'กล่อง',       // หน่วยนับกระดาษ (เปลี่ยนเป็น 'ลัง' หรือ 'รีม' ได้)
+  lowStock     : 10            // เกณฑ์แจ้งเตือนสต็อกกระดาษต่ำ
 };
-const SOURCES = [
-  CFG.sheetId ? {name:'gviz', label:'Google Sheet (สด)',
-    url:`https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(CFG.gid)}`} : null,
-  CFG.pubCsv ? {name:'pub', label:'Google Sheet (เผยแพร่ไปยังเว็บ)', url:CFG.pubCsv} : null,
-  CFG.localCsv ? {name:'local', label:'ไฟล์สำรอง '+CFG.localCsv, url:CFG.localCsv} : null
+
+const makeSources = (gid, pubCsv, localCsv) => [
+  CFG.sheetId && gid ? {name:'gviz', label:'Google Sheet (สด)',
+    url:`https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gid)}`} : null,
+  pubCsv ? {name:'pub', label:'Google Sheet (เผยแพร่ไปยังเว็บ)', url:pubCsv} : null,
+  localCsv ? {name:'local', label:'ไฟล์สำรอง '+localCsv, url:localCsv} : null
 ].filter(Boolean);
+
+const METER_SOURCES = makeSources(CFG.gid, CFG.pubCsv, CFG.localCsv);
+const PAPER_SOURCES = makeSources(CFG.paperGid, CFG.paperPubCsv, CFG.paperLocalCsv);
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NS='http://www.w3.org/2000/svg';
 const f0=n=>Math.round(n).toLocaleString('en-US');
+const f1=n=>(+n).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
 const f2=n=>(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cleanStr=s=>String(s??'').replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim();
 const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const mlab=k=>{const p=String(k).split('-');return (TH[+p[1]-1]||'?')+' '+String(p[0]).slice(2);};
+const mlab=k=>{if(!k)return '—';const p=String(k).split('-');return (TH[+p[1]-1]||'?')+' '+String(p[0]).slice(2);};
 const fyOf=k=>{const p=String(k).split('-');return +p[0]+(+p[1]>=10?1:0);};
 const fmoOf=k=>{const m=+String(k).split('-')[1];return m>=10?m-9:m+3;};
 const TYPES=['ขาว-ดำ (เครื่องขาว-ดำ)','ขาว-ดำ (เครื่องสี)','สี (เครื่องสี)'];
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+$$('.punit').forEach(el=>el.textContent=CFG.paperUnit);
 
 /* ---------- CSV ---------- */
 function parseCSV(t){
@@ -596,11 +745,66 @@ function parseCSV(t){
 }
 const num=v=>{ const s=String(v??'').replace(/[^0-9.\-]/g,''); const n=parseFloat(s); return isFinite(n)?n:0; };
 
-/* ---------- state ---------- */
-let RAW=[], VIEW=[], sortKey='absdiff', sortAsc=false;
+/* ---------- Date/Month Parsers ---------- */
+function normMonth(raw){
+  const s=cleanStr(raw);
+  let m=s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
+  if(m){
+    let y=+m[1], mo=+m[2];
+    if(y<2400) y+=543;
+    if(mo>=1&&mo<=12) return `${y}-${String(mo).padStart(2,'0')}`;
+  }
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m){
+    let y=+m[3], mo=+m[2];
+    if(y<2400) y+=543;
+    if(mo>=1&&mo<=12) return `${y}-${String(mo).padStart(2,'0')}`;
+  }
+  return '';
+}
 
+function parsePaperDate(raw){
+  const s=cleanStr(raw);
+  if(!s) return null;
+  let y, mo, d;
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else {
+    m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(!m) return null;
+    d=+m[1]; mo=+m[2]; y=+m[3];
+    if(mo>12 && d<=12){ const tmp=d; d=mo; mo=tmp; }
+  }
+  const yCE=y>=2400?y-543:y;
+  const yBE=y>=2400?y:y+543;
+  if(mo<1||mo>12||d<1||d>31) return null;
+  const iso=`${yCE}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const month=`${yBE}-${String(mo).padStart(2,'0')}`;
+  const label=`${d} ${TH[mo-1]} ${String(yBE).slice(2)}`;
+  return { yCE, yBE, mo, d, iso, month, fy:fyOf(month), label };
+}
+
+/* ---------- Tabs ---------- */
+$$('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    const target=btn.dataset.v;
+    $$('.tab').forEach(b=>{
+      const on=b.dataset.v===target;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    $('#v-meter').classList.toggle('hide',target!=='meter');
+    $('#v-paper').classList.toggle('hide',target!=='paper');
+  };
+});
+
+/* ---------- State ---------- */
+let RAW=[], VIEW=[], sortKey='absdiff', sortAsc=false;
+let PRAW=[], PVIEW=[], pSortKey='rowIdx', pSortAsc=false;
+
+/* ---------- Ingest: Copier Meter ---------- */
 function ingest(rows){
-  const head=rows[0].map(h=>String(h).replace(/\s+/g,' ').trim());
+  const head=rows[0].map(h=>cleanStr(h));
   const idx={};
   head.forEach((h,i)=>{ idx[h]=i; });
   const pick=(names)=>{ for(const n of names) if(idx[n]!=null) return idx[n]; return -1; };
@@ -613,31 +817,84 @@ function ingest(rows){
     diff:pick(['ผลต่าง']), chk:pick(['ตรวจสอบ'])
   };
   if(C.month<0||C.serial<0||C.calc<0)
-    throw new Error('ไฟล์ที่อ่านได้ไม่ใช่ตารางข้อมูล ไม่พบคอลัมน์ เดือน / รหัสเครื่อง / ยอดเบิก (คำนวณ)');
+    throw new Error('ไฟล์ที่อ่านได้ไม่ใช่ตารางบันทึกมิเตอร์ ไม่พบคอลัมน์ เดือน / รหัสเครื่อง / ยอดเบิก (คำนวณ)');
   const out=[];
   for(let i=1;i<rows.length;i++){
     const r=rows[i]; const g=j=>j>=0?(r[j]??''):'';
-    const month=String(g(C.month)).trim();
-    if(!/^\d{4}-\d{2}$/.test(month)) continue;
+    const month=normMonth(g(C.month));
+    if(!month) continue;
     const calc=num(g(C.calc));
-    const invRaw=String(g(C.inv)).trim();
+    const invRaw=cleanStr(g(C.inv));
     const hasInv=invRaw!=='';
     const inv=hasInv?num(invRaw):0;
     out.push({
       month, fy:C.fy>=0?num(g(C.fy))||fyOf(month):fyOf(month),
-      serial:String(g(C.serial)).trim(), type:String(g(C.type)).trim(),
-      place:String(g(C.place)).trim()||'ไม่ระบุ', dept:String(g(C.dept)).trim()||'ไม่ระบุ',
-      model:String(g(C.model)).trim(), mp:num(g(C.mp)), mn:num(g(C.mn)),
+      serial:cleanStr(g(C.serial)), type:cleanStr(g(C.type)),
+      place:cleanStr(g(C.place))||'ไม่ระบุ', dept:cleanStr(g(C.dept))||'ไม่ระบุ',
+      model:cleanStr(g(C.model)), mp:num(g(C.mp)), mn:num(g(C.mn)),
       sheets:num(g(C.sheets)), waste:num(g(C.waste)), net:num(g(C.net)),
       price:num(g(C.price)), calc, inv, hasInv,
-      diff:C.diff>=0&&String(g(C.diff)).trim()!==''?num(g(C.diff)):(hasInv?+(inv-calc).toFixed(2):0),
-      chk:String(g(C.chk)).trim()||'—'
+      diff:C.diff>=0&&cleanStr(g(C.diff))!==''?num(g(C.diff)):(hasInv?+(inv-calc).toFixed(2):0),
+      chk:cleanStr(g(C.chk))||'—'
     });
   }
   return out;
 }
 
-/* ---------- filters ---------- */
+/* ---------- Ingest: Paper Stock ---------- */
+function ingestPaper(rows){
+  const head=rows[0].map(h=>cleanStr(h));
+  const idx={};
+  head.forEach((h,i)=>{ idx[h]=i; });
+  const pick=(names)=>{ for(const n of names) if(idx[n]!=null) return idx[n]; return -1; };
+  const C={
+    date:pick(['วันที่']), dept:pick(['หน่วยงาน']),
+    rec:pick(['จำนวนรับ']), out:pick(['จำนวนจ่าย']),
+    bal:pick(['จำนวนคงเหลือ']), receiver:pick(['ผู้รับ'])
+  };
+  if(C.date<0||C.out<0||C.bal<0)
+    throw new Error('ไฟล์ที่อ่านได้ไม่ใช่ตารางเบิกกระดาษ ไม่พบคอลัมน์ วันที่ / จำนวนจ่าย / จำนวนคงเหลือ');
+  const out=[];
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i]; const g=j=>j>=0?(r[j]??''):'';
+    const dateRaw=cleanStr(g(C.date));
+    const dept=cleanStr(g(C.dept));
+    const recRaw=cleanStr(g(C.rec));
+    const outRaw=cleanStr(g(C.out));
+    const balRaw=cleanStr(g(C.bal));
+    const receiver=cleanStr(g(C.receiver));
+    if(!dateRaw && !dept && !recRaw && !outRaw && !balRaw && !receiver) continue;
+
+    const dt=parsePaperDate(dateRaw);
+    const rec=recRaw!==''?num(recRaw):0;
+    const issued=outRaw!==''?num(outRaw):0;
+    const hasBal=balRaw!=='';
+    const bal=hasBal?num(balRaw):null;
+
+    let kind='เบิกจ่าย';
+    if(!dt && (dept.indexOf('ยอดยกมา')>=0 || (rec===0 && issued===0 && hasBal))) kind='ยอดยกมา';
+    else if(rec>0 && issued===0) kind='รับเข้า';
+    else if(issued>0 && rec===0) kind='เบิกจ่าย';
+    else if(rec>0 && issued>0) kind='รับและจ่าย';
+    else kind='ยอดยกมา';
+
+    out.push({
+      rowIdx:i,
+      dateRaw,
+      iso:dt?dt.iso:'',
+      dateLabel:dt?dt.label:(dateRaw||'—'),
+      month:dt?dt.month:'',
+      fy:dt?dt.fy:0,
+      dept:dept||(kind==='รับเข้า'?'รับกระดาษเข้าคลัง':'ไม่ระบุ'),
+      rec, out:issued, bal, hasBal,
+      receiver:receiver||'—',
+      kind
+    });
+  }
+  return out;
+}
+
+/* ---------- Filters: Copier ---------- */
 const FS=[['f-fy','fy','ทุกปีงบ'],['f-mon','month','ทุกเดือน'],['f-place','place','ทุกสถานที่'],
           ['f-dept','dept','ทุกหน่วยงาน'],['f-type','type','ทุกประเภท'],['f-chk','chk','ทุกสถานะ']];
 function fillFilters(){
@@ -661,7 +918,34 @@ function applyFilters(){
   draw();
 }
 
-/* ---------- svg helpers ---------- */
+/* ---------- Filters: Paper ---------- */
+const PFS=[['pf-fy','fy','ทุกปีงบ'],['pf-mon','month','ทุกเดือน'],['pf-dept','dept','ทุกหน่วยงาน'],
+           ['pf-rec','receiver','ทุกผู้รับ'],['pf-kind','kind','ทุกประเภท']];
+function fillPaperFilters(){
+  PFS.forEach(([id,key,all])=>{
+    const el=$('#'+id), cur=el.value;
+    let vals=[...new Set(PRAW.map(r=>r[key]).filter(v=>v!=='' && v!==0 && v!=='—'))];
+    vals.sort((a,b)=>key==='month'?String(a).localeCompare(String(b)):
+      (typeof a==='number'?a-b:String(a).localeCompare(String(b),'th')));
+    if(key==='month') vals.reverse();
+    el.innerHTML=`<option value="">${all}</option>`+vals.map(v=>
+      `<option value="${esc(v)}">${key==='month'?esc(mlab(v)):esc(v)}</option>`).join('');
+    if(cur && vals.map(String).includes(cur)) el.value=cur;
+  });
+}
+function applyPaperFilters(){
+  PVIEW=PRAW.filter(r=>{
+    for(const [id,key] of PFS){
+      const v=$('#'+id).value;
+      if(v!=='' && String(r[key])!==v) return false;
+    }
+    return true;
+  });
+  $('#pfcount').textContent=`แสดง ${f0(PVIEW.length)} จาก ${f0(PRAW.length)} รายการ`;
+  drawPaper();
+}
+
+/* ---------- SVG Helpers ---------- */
 function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 function svg(host,w,h){host.innerHTML='';const s=E('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h,role:'img'});host.appendChild(s);return s;}
 function txt(p,x,y,t,o){o=o||{};const e=E('text',{x,y,fill:o.fill||cssv('--muted'),'font-size':o.size||11,
@@ -680,65 +964,55 @@ document.addEventListener('mousemove',e=>{
 });
 function nice(v){ if(v<=0)return 1; const p=Math.pow(10,Math.floor(Math.log10(v))),r=v/p;
   return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p; }
-function grid(s,x0,y0,w,h,max,ticks){
-  ticks=ticks||5;
+function grid(s,x0,y0,w,h,max,ticks,fmt){
+  ticks=ticks||5; fmt=fmt||f0;
   for(let i=0;i<=ticks;i++){ const y=y0+h-h*i/ticks;
     E('line',{x1:x0,x2:x0+w,y1:y,y2:y,stroke:i?cssv('--line'):cssv('--line-2'),'stroke-width':1},s);
-    txt(s,x0-8,y+4,f0(max*i/ticks),{anchor:'end',size:10.5}); }
+    txt(s,x0-8,y+4,fmt(max*i/ticks),{anchor:'end',size:10.5}); }
 }
 function monthsSorted(list){
-  return [...new Set(list.map(r=>r.month))].sort((a,b)=>
+  return [...new Set(list.map(r=>r.month).filter(Boolean))].sort((a,b)=>
     (fyOf(a)-fyOf(b))||(fmoOf(a)-fmoOf(b)));
 }
 
-/* ---------- charts ---------- */
+/* ==================== CHARTS: COPIER METER ==================== */
 function drawTrend(){
   const host=$('#c-trend'), ms=monthsSorted(VIEW);
   if(!ms.length){ host.innerHTML='<p class="empty">ไม่มีข้อมูลตามตัวกรองที่เลือก</p>'; return; }
-  
+
   const cols=[cssv('--s1'), cssv('--s2'), cssv('--s3')];
   const agg=ms.map(m=>{
     const rs=VIEW.filter(r=>r.month===m);
     const o={m, v:[0,0,0], tot:0, n:rs.length};
     rs.forEach(r=>{
       const idx=TYPES.indexOf(r.type);
-      if(idx>=0){
-        o.v[idx]+=r.net;
-        o.tot+=r.net;
-      }
+      if(idx>=0){ o.v[idx]+=r.net; o.tot+=r.net; }
     });
     return o;
   });
 
-  const maxVal = Math.max(...agg.map(a=>Math.max(...a.v)), 1);
-  const max = nice(maxVal);
-
+  const max=nice(Math.max(...agg.map(a=>Math.max(...a.v)), 1));
   const W=Math.max(760,ms.length*54+110), H=270, L=72, R=24, T=20, B=48, w=W-L-R, h=H-T-B;
   const s=svg(host,W,H);
-  
+
   grid(s,L,T,w,h,max);
   txt(s,L-8,T-4,'แผ่น',{anchor:'end',size:10,w:600,fill:cssv('--ink-2')});
-  
+
   const step=w/Math.max(1,agg.length-1||1);
   const X=i=>agg.length===1?L+w/2:L+i*step, Y=v=>T+h-(v/max)*h;
 
-  // 3 เส้นแยกตามประเภทงานพิมพ์
   [0, 1, 2].forEach(typeIdx=>{
     let d='';
-    agg.forEach((a,i)=>{
-      d += (i===0?'M':'L') + X(i) + ' ' + Y(a.v[typeIdx]) + ' ';
-    });
+    agg.forEach((a,i)=>{ d += (i===0?'M':'L') + X(i) + ' ' + Y(a.v[typeIdx]) + ' '; });
     E('path',{d, fill:'none', stroke:cols[typeIdx], 'stroke-width':2.5, 'stroke-linejoin':'round', 'stroke-linecap':'round'}, s);
   });
 
-  // จุดโต้ตอบ (Interactive Dots)
   agg.forEach((a,i)=>{
     [0, 1, 2].forEach(typeIdx=>{
-      const cy = Y(a.v[typeIdx]);
-      const cir=E('circle',{cx:X(i), cy:cy, r:4.5, fill:cssv('--surface'), stroke:cols[typeIdx], 'stroke-width':2}, s);
+      const cir=E('circle',{cx:X(i), cy:Y(a.v[typeIdx]), r:4.5, fill:cssv('--surface'), stroke:cols[typeIdx], 'stroke-width':2}, s);
       tp(cir, `${mlab(a.m)} · ปีงบ ${fyOf(a.m)}\n${TYPES[typeIdx]}\nยอดใช้สุทธิ ${f0(a.v[typeIdx])} แผ่น\n(รวมทุกประเภท ${f0(a.tot)} แผ่น)`);
     });
-    if(agg.length<=26){
+    if(agg.length<=28){
       txt(s, X(i), T+h+18, mlab(a.m), {size:10, rot:agg.length>14?-40:0});
     }
   });
@@ -811,7 +1085,7 @@ function drawMix(){
       tp(rc,`${mlab(a.m)}\n${TYPES[j]}\n${f0(v)} แผ่น (${a.tot?(v/a.tot*100).toFixed(1):0}% ของเดือน)\nรวมทั้งเดือน ${f0(a.tot)} แผ่น`);
       acc+=v;
     });
-    if(agg.length<=22) txt(s,L+i*bw+bw/2,T+h+16,mlab(a.m),{size:10,rot:agg.length>12?-40:0});
+    if(agg.length<=26) txt(s,L+i*bw+bw/2,T+h+16,mlab(a.m),{size:10,rot:agg.length>12?-40:0});
   });
 }
 
@@ -840,9 +1114,8 @@ function drawHeat(){
   });
 }
 
-/* ---------- KPI + table ---------- */
+/* ---------- KPI + Table: Copier Meter ---------- */
 function drawKpis(){
-  const inv=VIEW.reduce((a,r)=>a+(r.hasInv?r.inv:0),0);
   const calc=VIEW.reduce((a,r)=>a+r.calc,0);
   const invAll=VIEW.reduce((a,r)=>a+(r.hasInv?r.inv:r.calc),0);
   const diff=+(invAll-calc).toFixed(2);
@@ -904,9 +1177,318 @@ function drawTable(){
   });
 }
 
-function draw(){ drawKpis(); drawTrend(); drawDept(); drawMachines(); drawMix(); drawHeat(); drawTable(); }
+function draw(){
+  drawKpis(); drawTrend(); drawDept(); drawMachines(); drawMix(); drawHeat(); drawTable();
+  if(PRAW.length) drawPaperVsMeter();
+}
 
-/* ---------- export ---------- */
+/* ==================== ANALYTICS: PAPER STOCK ==================== */
+function drawPaperKpis(){
+  const U=CFG.paperUnit;
+  const latestWithBal=[...PRAW].reverse().find(r=>r.hasBal);
+  const curBal=latestWithBal?latestWithBal.bal:0;
+  const latestDate=latestWithBal?latestWithBal.dateLabel:'—';
+
+  const outRows=PVIEW.filter(r=>r.out>0);
+  const recRows=PVIEW.filter(r=>r.rec>0);
+  const totOut=outRows.reduce((a,r)=>a+r.out,0);
+  const totRec=recRows.reduce((a,r)=>a+r.rec,0);
+
+  // คำนวณอัตราเบิกเฉลี่ยต่อเดือนจากข้อมูลทั้งหมด (หรือข้อมูลตามตัวกรอง)
+  const allOutMonths=new Set(PRAW.filter(r=>r.out>0&&r.month).map(r=>r.month)).size;
+  const allTotOut=PRAW.filter(r=>r.out>0).reduce((a,r)=>a+r.out,0);
+  const avgMonthAll=allOutMonths?allTotOut/allOutMonths:0;
+
+  const viewMonths=new Set(outRows.filter(r=>r.month).map(r=>r.month)).size;
+  const avgMonthView=viewMonths?totOut/viewMonths:0;
+  const runway=avgMonthAll>0?curBal/avgMonthAll:0;
+
+  // หน่วยงานที่เบิกสูงสุดในชุดข้อมูลที่กรอง
+  const dMap={};
+  outRows.forEach(r=>{ dMap[r.dept]=(dMap[r.dept]||0)+r.out; });
+  const topD=Object.entries(dMap).sort((a,b)=>b[1]-a[1])[0];
+  const topDeptName=topD?(topD[0].length>22?topD[0].slice(0,21)+'…':topD[0]):'—';
+  const topDeptSub=topD?`${f0(topD[1])} ${U} (${totOut?(topD[1]/totOut*100).toFixed(1):0}%)`:'ยังไม่มีรายการเบิก';
+
+  const lowStock=curBal<=CFG.lowStock;
+  const lowRunway=avgMonthAll>0 && runway<1.5;
+
+  const items=[
+    {k:'สต็อกคงเหลือล่าสุด',v:f0(curBal),u:U,d:`อัปเดตล่าสุด ${latestDate}`+(lowStock?` · ⚠ ต่ำกว่าเกณฑ์ (${CFG.lowStock})`:''),hi:lowStock,ok:!lowStock&&curBal>CFG.lowStock*2},
+    {k:'อัตราเบิกเฉลี่ยต่อเดือน',v:f1(avgMonthView),u:`${U}/เดือน`,d:viewMonths?`เฉลี่ยจาก ${viewMonths} เดือนที่มีการเบิก`:'ยังไม่มีข้อมูลรายเดือน'},
+    {k:'คาดการณ์ใช้ได้อีก',v:avgMonthAll?`~${f1(runway)}`:'—',u:avgMonthAll?'เดือน':'',d:avgMonthAll?`อิงอัตราเบิกเฉลี่ย ${f1(avgMonthAll)} ${U}/เดือน`:'รอข้อมูลเบิกจ่าย',hi:lowRunway},
+    {k:'ยอดเบิกจ่ายรวม',v:f0(totOut),u:U,d:`${f0(outRows.length)} ครั้ง (ตามตัวกรอง)`},
+    {k:'ยอดรับเข้ารวม',v:f0(totRec),u:U,d:`${f0(recRows.length)} ครั้ง (ไม่รวมยอดยกมา)`},
+    {k:'หน่วยงานเบิกสูงสุด',v:topDeptName,u:'',d:topDeptSub,sm:true}
+  ];
+  $('#p-kpis').innerHTML=items.map(i=>`<div class="kpi${i.hi?' hi':(i.ok?' ok':'')}">
+    <span class="k">${esc(i.k)}</span><span class="v${i.sm?' sm':' num'}">${esc(i.v)}${i.u?`<small>${esc(i.u)}</small>`:''}</span>
+    <span class="d">${esc(i.d)}</span></div>`).join('');
+}
+
+function drawPaperMonthly(){
+  const host=$('#c-pmon'), U=CFG.paperUnit;
+  const ms=monthsSorted(PVIEW);
+  const filteredSub=Boolean($('#pf-dept').value||$('#pf-rec').value||$('#pf-kind').value);
+  const showBal=!filteredSub;
+
+  $('#pmon-leg').innerHTML=
+    `<span><i style="background:var(--good)"></i>จำนวนรับเข้า (${U})</span>`+
+    `<span><i style="background:var(--s1)"></i>จำนวนเบิกจ่าย (${U})</span>`+
+    (showBal
+      ? `<span><i class="ln" style="background:var(--inv)"></i>ยอดคงเหลือปลายเดือน (${U})</span>`+
+        `<span><i class="dash"></i>จุดเตือนสต็อก (${CFG.lowStock} ${U})</span>`
+      : `<span style="color:var(--muted)">(ซ่อนเส้นคงเหลือรวมขณะกรองตามหน่วยงาน/ผู้รับ/ประเภท)</span>`);
+
+  if(!ms.length){ host.innerHTML='<p class="empty">ไม่มีข้อมูลรายเดือนตามตัวกรองที่เลือก</p>'; return; }
+
+  const agg=ms.map(m=>{
+    const vr=PVIEW.filter(r=>r.month===m);
+    const pr=PRAW.filter(r=>r.month===m&&r.hasBal);
+    return {
+      m,
+      rec:vr.reduce((a,r)=>a+r.rec,0),
+      out:vr.reduce((a,r)=>a+r.out,0),
+      cntOut:vr.filter(r=>r.out>0).length,
+      endBal:pr.length?pr[pr.length-1].bal:null
+    };
+  });
+
+  const maxVal=Math.max(
+    ...agg.map(a=>Math.max(a.rec,a.out,showBal&&a.endBal!=null?a.endBal:0)),
+    showBal?CFG.lowStock:1,
+    1
+  );
+  const max=nice(maxVal);
+  const W=Math.max(760,ms.length*96+120), H=280, L=56, R=30, T=24, B=44, w=W-L-R, h=H-T-B;
+  const s=svg(host,W,H);
+  grid(s,L,T,w,h,max);
+  txt(s,L-8,T-6,U,{anchor:'end',size:10,w:600,fill:cssv('--ink-2')});
+
+  const Y=v=>T+h-(v/max)*h;
+  const slot=w/agg.length;
+  const bw=Math.min(28,slot*0.28);
+
+  // เส้นจุดเตือนสต็อกต่ำ
+  if(showBal && CFG.lowStock>0 && CFG.lowStock<=max){
+    const ly=Y(CFG.lowStock);
+    E('line',{x1:L,x2:L+w,y1:ly,y2:ly,stroke:cssv('--bad'),'stroke-width':1.5,'stroke-dasharray':'5 4',opacity:0.75},s);
+    txt(s,L+w-4,ly-5,`จุดเตือน ${CFG.lowStock} ${U}`,{anchor:'end',size:9.5,fill:cssv('--bad'),w:600});
+  }
+
+  // แท่งรับเข้า / เบิกจ่าย
+  agg.forEach((a,i)=>{
+    const cx=L+i*slot+slot/2;
+    if(a.rec>0){
+      const rh=Math.max(2,(a.rec/max)*h);
+      const r1=E('rect',{x:cx-bw-2,y:T+h-rh,width:bw,height:rh,rx:4,fill:cssv('--good')},s);
+      tp(r1,`${mlab(a.m)}\nรับเข้า ${f0(a.rec)} ${U}\nเบิกจ่าย ${f0(a.out)} ${U}`+(a.endBal!=null?`\nคงเหลือปลายเดือน ${f0(a.endBal)} ${U}`:''));
+      txt(s,cx-bw/2-2,T+h-rh-5,'+'+f0(a.rec),{size:10,fill:cssv('--good'),w:600});
+    }
+    if(a.out>0){
+      const oh=Math.max(2,(a.out/max)*h);
+      const r2=E('rect',{x:cx+2,y:T+h-oh,width:bw,height:oh,rx:4,fill:cssv('--s1')},s);
+      tp(r2,`${mlab(a.m)}\nเบิกจ่าย ${f0(a.out)} ${U} (${a.cntOut} ครั้ง)\nรับเข้า ${f0(a.rec)} ${U}`+(a.endBal!=null?`\nคงเหลือปลายเดือน ${f0(a.endBal)} ${U}`:''));
+      txt(s,cx+bw/2+2,T+h-oh-5,f0(a.out),{size:10,fill:cssv('--s3'),w:600});
+    }
+    txt(s,cx,T+h+18,mlab(a.m),{size:10.5,rot:agg.length>14?-35:0});
+  });
+
+  // เส้นคงเหลือปลายเดือน
+  if(showBal){
+    let d='', started=false;
+    agg.forEach((a,i)=>{
+      if(a.endBal==null){ started=false; return; }
+      const cx=L+i*slot+slot/2, cy=Y(a.endBal);
+      d+=(started?'L':'M')+cx+' '+cy+' ';
+      started=true;
+    });
+    if(d) E('path',{d,fill:'none',stroke:cssv('--inv'),'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},s);
+    agg.forEach((a,i)=>{
+      if(a.endBal==null) return;
+      const cx=L+i*slot+slot/2, cy=Y(a.endBal);
+      const c=E('circle',{cx,cy,r:5,fill:cssv('--surface'),stroke:cssv('--inv'),'stroke-width':2.5},s);
+      tp(c,`${mlab(a.m)}\nคงเหลือปลายเดือน ${f0(a.endBal)} ${U}\nรับเข้า ${f0(a.rec)} · เบิกจ่าย ${f0(a.out)} ${U}`);
+      txt(s,cx,cy-10,f0(a.endBal),{size:10.5,fill:cssv('--inv'),w:700});
+    });
+  }
+}
+
+function drawPaperDept(){
+  const host=$('#c-pdept'), U=CFG.paperUnit;
+  const map={}; let tot=0;
+  PVIEW.filter(r=>r.out>0).forEach(r=>{
+    const k=r.dept;
+    (map[k]=map[k]||{out:0,n:0});
+    map[k].out+=r.out; map[k].n++; tot+=r.out;
+  });
+  const arr=Object.entries(map).map(([k,v])=>({k,...v})).sort((a,b)=>b.out-a.out).slice(0,10);
+  if(!arr.length){ host.innerHTML='<p class="empty">ไม่มีรายการเบิกจ่ายตามตัวกรอง</p>'; return; }
+  const rowH=34, L=210, R=108, W=600, H=arr.length*rowH+16, w=W-L-R;
+  const s=svg(host,W,H);
+  const max=Math.max(...arr.map(a=>a.out),1);
+  arr.forEach((a,i)=>{
+    const y=8+i*rowH;
+    txt(s,L-10,y+rowH/2+4,a.k.length>26?a.k.slice(0,25)+'…':a.k,{anchor:'end',size:11.5,fill:cssv('--ink')});
+    const bw=Math.max(3,a.out/max*w);
+    const pct=tot?(a.out/tot*100).toFixed(1):'0.0';
+    const rc=E('rect',{x:L,y:y+7,width:bw,height:rowH-14,rx:4,fill:i===0?cssv('--s3'):cssv('--s1')},s);
+    tp(rc,`${a.k}\nเบิกรวม ${f0(a.out)} ${U} (${pct}%)\nจำนวน ${a.n} ครั้ง (เฉลี่ย ${f1(a.out/a.n)} ${U}/ครั้ง)`);
+    txt(s,L+bw+8,y+rowH/2+4,`${f0(a.out)} ${U} (${pct}%)`,{anchor:'start',size:11,fill:cssv('--ink'),w:600});
+  });
+}
+
+function drawPaperReceiver(){
+  const host=$('#c-prec'), U=CFG.paperUnit;
+  const map={}; let tot=0;
+  PVIEW.filter(r=>r.out>0).forEach(r=>{
+    const k=r.receiver;
+    (map[k]=map[k]||{out:0,n:0,depts:new Set()});
+    map[k].out+=r.out; map[k].n++; map[k].depts.add(r.dept); tot+=r.out;
+  });
+  const arr=Object.entries(map).map(([k,v])=>({k,...v})).sort((a,b)=>b.out-a.out).slice(0,10);
+  if(!arr.length){ host.innerHTML='<p class="empty">ไม่มีรายการเบิกจ่ายตามตัวกรอง</p>'; return; }
+  const rowH=34, L=180, R=118, W=600, H=arr.length*rowH+16, w=W-L-R;
+  const s=svg(host,W,H);
+  const max=Math.max(...arr.map(a=>a.out),1);
+  arr.forEach((a,i)=>{
+    const y=8+i*rowH;
+    txt(s,L-10,y+rowH/2+4,a.k.length>22?a.k.slice(0,21)+'…':a.k,{anchor:'end',size:11.5,fill:cssv('--ink')});
+    const bw=Math.max(3,a.out/max*w);
+    const pct=tot?(a.out/tot*100).toFixed(1):'0.0';
+    const rc=E('rect',{x:L,y:y+7,width:bw,height:rowH-14,rx:4,fill:cssv('--s2')},s);
+    tp(rc,`${a.k}\nเบิกรวม ${f0(a.out)} ${U} (${pct}%)\nมารับทั้งหมด ${a.n} ครั้ง\nหน่วยงาน: ${[...a.depts].join(', ')}`);
+    txt(s,L+bw+8,y+rowH/2+4,`${f0(a.out)} ${U} · ${a.n} ครั้ง`,{anchor:'start',size:11,fill:cssv('--ink'),w:600});
+  });
+}
+
+function drawPaperVsMeter(){
+  const host=$('#c-pvs'), U=CFG.paperUnit;
+  const ms=monthsSorted(PVIEW.filter(r=>r.out>0||r.rec>0));
+  if(!ms.length){ host.innerHTML='<p class="empty">ไม่มีข้อมูลเดือนสำหรับเปรียบเทียบ</p>'; return; }
+
+  const meterByMonth={};
+  RAW.forEach(r=>{
+    if(!meterByMonth[r.month]) meterByMonth[r.month]={sheets:0,net:0,calc:0};
+    meterByMonth[r.month].sheets+=r.sheets;
+    meterByMonth[r.month].net+=r.net;
+    meterByMonth[r.month].calc+=r.calc;
+  });
+
+  const agg=ms.map(m=>{
+    const out=PVIEW.filter(r=>r.month===m).reduce((a,r)=>a+r.out,0);
+    const mm=meterByMonth[m];
+    return {
+      m, out,
+      hasMeter:Boolean(mm),
+      sheets:mm?mm.sheets:0,
+      net:mm?mm.net:0,
+      calc:mm?mm.calc:0
+    };
+  });
+
+  const maxP=nice(Math.max(...agg.map(a=>a.out),1));
+  const maxS=nice(Math.max(...agg.map(a=>a.sheets),1));
+
+  const W=Math.max(760,ms.length*100+150), H=280, L=60, R=78, T=24, B=44, w=W-L-R, h=H-T-B;
+  const s=svg(host,W,H);
+
+  const ticks=5;
+  for(let i=0;i<=ticks;i++){
+    const y=T+h-h*i/ticks;
+    E('line',{x1:L,x2:L+w,y1:y,y2:y,stroke:i?cssv('--line'):cssv('--line-2'),'stroke-width':1},s);
+    txt(s,L-8,y+4,f0(maxP*i/ticks),{anchor:'end',size:10.5,fill:cssv('--s3')});
+    txt(s,L+w+8,y+4,f0(maxS*i/ticks),{anchor:'start',size:10.5,fill:cssv('--inv')});
+  }
+  txt(s,L-8,T-6,U,{anchor:'end',size:10,w:600,fill:cssv('--s3')});
+  txt(s,L+w+8,T-6,'แผ่น (มิเตอร์)',{anchor:'start',size:10,w:600,fill:cssv('--inv')});
+
+  const slot=w/agg.length;
+  const bw=Math.min(40,slot*0.42);
+  const YP=v=>T+h-(v/maxP)*h;
+  const YS=v=>T+h-(v/maxS)*h;
+
+  // แท่งจำนวนเบิกกระดาษ
+  agg.forEach((a,i)=>{
+    const cx=L+i*slot+slot/2;
+    const bh=a.out>0?Math.max(2,(a.out/maxP)*h):0;
+    const rc=E('rect',{x:cx-bw/2,y:T+h-bh,width:bw,height:bh,rx:4,fill:cssv('--s1'),opacity:0.9},s);
+    const ratio=a.hasMeter&&a.out>0?`\nเฉลี่ย ${f0(a.sheets/a.out)} แผ่น/${U}`:'';
+    const mInfo=a.hasMeter
+      ? `มิเตอร์รวม ${f0(a.sheets)} แผ่น (สุทธิ ${f0(a.net)} แผ่น)\nค่าเช่าคำนวณ ${f2(a.calc)} บาท${ratio}`
+      : 'ยังไม่มีข้อมูลมิเตอร์ของเดือนนี้';
+    tp(rc,`${mlab(a.m)}\nเบิกกระดาษ ${f0(a.out)} ${U}\n${mInfo}`);
+    if(a.out>0) txt(s,cx,T+h-bh-5,`${f0(a.out)}`,{size:10,fill:cssv('--s3'),w:600});
+    txt(s,cx,T+h+18,mlab(a.m),{size:10.5,rot:agg.length>14?-35:0});
+  });
+
+  // เส้นยอดจำนวนแผ่นตามมิเตอร์
+  let d='', started=false;
+  agg.forEach((a,i)=>{
+    if(!a.hasMeter){ started=false; return; }
+    const cx=L+i*slot+slot/2, cy=YS(a.sheets);
+    d+=(started?'L':'M')+cx+' '+cy+' ';
+    started=true;
+  });
+  if(d) E('path',{d,fill:'none',stroke:cssv('--inv'),'stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'},s);
+
+  agg.forEach((a,i)=>{
+    if(!a.hasMeter) return;
+    const cx=L+i*slot+slot/2, cy=YS(a.sheets);
+    const cir=E('circle',{cx,cy,r:5,fill:cssv('--surface'),stroke:cssv('--inv'),'stroke-width':2.5},s);
+    const ratio=a.out>0?`\nเฉลี่ย ${f0(a.sheets/a.out)} แผ่น/${U}`:'';
+    tp(cir,`${mlab(a.m)}\nมิเตอร์รวม ${f0(a.sheets)} แผ่น (สุทธิ ${f0(a.net)} แผ่น)\nเบิกกระดาษ ${f0(a.out)} ${U}${ratio}`);
+    txt(s,cx,cy-10,f0(a.sheets),{size:10,fill:cssv('--inv'),w:700});
+  });
+}
+
+const PCOLS=[
+  ['iso','วันที่','l'],['month','เดือน','l'],['fy','ปีงบ','r'],['kind','ประเภท','l'],
+  ['dept','หน่วยงาน','l'],['rec','จำนวนรับ','r'],['out','จำนวนจ่าย','r'],
+  ['bal','คงเหลือ','r'],['receiver','ผู้รับ','l']
+];
+
+function pPillOf(k){
+  if(k==='รับเข้า') return `<span class="pill p-ok">+ ${esc(k)}</span>`;
+  if(k==='เบิกจ่าย') return `<span class="pill p-warn">− ${esc(k)}</span>`;
+  if(k==='รับและจ่าย') return `<span class="pill p-bad">${esc(k)}</span>`;
+  return `<span class="pill p-none">${esc(k)}</span>`;
+}
+
+function drawPaperTable(){
+  const rows=[...PVIEW].sort((a,b)=>{
+    let x=a[pSortKey], y=b[pSortKey];
+    if(x==null) x=-Infinity;
+    if(y==null) y=-Infinity;
+    if(typeof x==='number'&&typeof y==='number') return pSortAsc?x-y:y-x;
+    return pSortAsc?String(x).localeCompare(String(y),'th'):String(y).localeCompare(String(x),'th');
+  });
+  const head='<thead><tr>'+PCOLS.map(([k,t,al])=>
+    `<th data-k="${k}" class="${al}${pSortKey===k?' s'+(pSortAsc?' asc':''):''}">${t}</th>`).join('')+'</tr></thead>';
+  const body='<tbody>'+(rows.length?rows.map(r=>'<tr>'+
+    `<td class="l">${esc(r.dateLabel)}</td>`+
+    `<td class="l">${esc(mlab(r.month))}</td>`+
+    `<td class="r num">${r.fy?esc(r.fy):'—'}</td>`+
+    `<td class="l">${pPillOf(r.kind)}</td>`+
+    `<td class="l td-wrap">${esc(r.dept)}</td>`+
+    `<td class="r num ${r.rec>0?'neg':''}">${r.rec>0?'+'+f0(r.rec):'0'}</td>`+
+    `<td class="r num ${r.out>0?'pos':''}">${r.out>0?f0(r.out):'0'}</td>`+
+    `<td class="r num"><b>${r.hasBal?f0(r.bal):'—'}</b></td>`+
+    `<td class="l">${esc(r.receiver)}</td></tr>`).join('')
+    :`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">ไม่มีรายการตามตัวกรองที่เลือก</td></tr>`)+'</tbody>';
+  $('#p-tbl').innerHTML=head+body;
+  $$('#p-tbl th').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k;
+    if(pSortKey===k) pSortAsc=!pSortAsc; else { pSortKey=k; pSortAsc=false; }
+    drawPaperTable();
+  });
+}
+
+function drawPaper(){
+  drawPaperKpis(); drawPaperMonthly(); drawPaperDept(); drawPaperReceiver(); drawPaperVsMeter(); drawPaperTable();
+}
+
+/* ---------- Exports & Events ---------- */
 $('#exp').onclick=()=>{
   const hd=COLS.map(c=>c[1]);
   const lines=[hd.join(',')].concat(VIEW.map(r=>COLS.map(([k])=>{
@@ -918,56 +1500,111 @@ $('#exp').onclick=()=>{
   a.href=URL.createObjectURL(blob); a.download='copier-detail.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
+$('#p-exp').onclick=()=>{
+  const hd=PCOLS.map(c=>c[1]);
+  const lines=[hd.join(',')].concat(PVIEW.map(r=>PCOLS.map(([k])=>{
+    let v=k==='iso'?r.dateLabel:r[k];
+    v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }).join(',')));
+  const blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='paper-detail.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
 $('#clr').onclick=()=>{ FS.forEach(([id])=>$('#'+id).value=''); applyFilters(); };
 FS.forEach(([id])=>$('#'+id).addEventListener('change',applyFilters));
+$('#p-clr').onclick=()=>{ PFS.forEach(([id])=>$('#'+id).value=''); applyPaperFilters(); };
+PFS.forEach(([id])=>$('#'+id).addEventListener('change',applyPaperFilters));
 $('#reload').onclick=()=>load(true);
 
-/* ---------- load ---------- */
+/* ---------- Loader ---------- */
 function setSrc(state,txtS){ $('#dot').className='dot'+(state?' '+state:''); $('#src').textContent=txtS; }
 function looksLikeCsv(t){
   const h=t.replace(/^\uFEFF/,'').trimStart();
   if(h.startsWith('<')||h.startsWith('<?')) return false;
   return h.indexOf(',')>=0 || h.indexOf('\t')>=0;
 }
-async function tryOne(src,bust){
-  const u=src.url+(src.url.indexOf('?')>=0?'&':'?')+'t='+bust;
-  const res=await fetch(u,{cache:'no-store'});
-  if(!res.ok) throw new Error('HTTP '+res.status);
-  const text=await res.text();
-  if(!looksLikeCsv(text)) throw new Error('ไฟล์ที่ได้ไม่ใช่ CSV');
-  const rows=ingest(parseCSV(text));
-  if(!rows.length) throw new Error('อ่านได้แต่ไม่พบแถวข้อมูลที่ใช้ได้');
-  return rows;
-}
-async function load(force){
-  setSrc('','กำลังโหลดข้อมูล…'); $('#errbox').innerHTML='';
-  const bust=force?Date.now():Math.floor(Date.now()/60000);
+async function trySources(sources,parser,bust){
   const tried=[];
-  for(const src of SOURCES){
+  for(const src of sources){
     try{
-      RAW=await tryOne(src,bust);
-      setSrc(src.name==='local'?'stale':'on',
-        `${src.label} · ${f0(RAW.length)} แถว · โหลดเมื่อ ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`
-        + (src.name==='local'?' (ต่อ Google ไม่ได้ จึงใช้ไฟล์สำรอง)':''));
-      fillFilters(); applyFilters(); setNote();
-      return;
+      const u=src.url+(src.url.indexOf('?')>=0?'&':'?')+'t='+bust;
+      const res=await fetch(u,{cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const text=await res.text();
+      if(!looksLikeCsv(text)) throw new Error('ไฟล์ที่ได้ไม่ใช่ CSV');
+      const rows=parser(parseCSV(text));
+      if(!rows.length) throw new Error('อ่านได้แต่ไม่พบแถวข้อมูลที่ใช้ได้');
+      return { ok:true, rows, src };
     }catch(e){ tried.push(`${src.label} — ${e.message||e}`); }
   }
-  setSrc('err','โหลดข้อมูลไม่สำเร็จ');
-  $('#errbox').innerHTML=`<div class="err"><b>โหลดข้อมูลไม่สำเร็จ</b>
+  return { ok:false, tried };
+}
+
+function renderErr(boxSel,title,tried,localName,pubKey,tabName){
+  $(boxSel).innerHTML=`<div class="err"><b>${esc(title)}</b>
     ลองมาแล้วทุกแหล่งดังนี้<br>· ${tried.map(esc).join('<br>· ')}
     <br><br><b style="display:inline">วิธีแก้</b>
     <br>1) เปิดชีตแล้วกด แชร์ ตั้ง การเข้าถึงทั่วไป เป็น <code>ทุกคนที่มีลิงก์ · ผู้อ่าน</code>
-    <br>2) ถ้ายังไม่ได้ ให้ใช้วิธีเผยแพร่แทน · ในชีตกด ไฟล์ · แชร์ · เผยแพร่ไปยังเว็บ · เลือกแท็บ บันทึกมิเตอร์ · เลือก CSV · คัดลอกลิงก์มาวางที่ <code>pubCsv</code> ในไฟล์ dashboard.html
-    <br>3) วิธีที่ได้ผลแน่นอน · ในชีตกด ไฟล์ · ดาวน์โหลด · CSV แล้วเปลี่ยนชื่อเป็น <code>data.csv</code> วางไว้โฟลเดอร์เดียวกับ dashboard.html ใน GitHub
+    <br>2) หรือในชีตกด ไฟล์ · แชร์ · เผยแพร่ไปยังเว็บ · เลือกแท็บ ${esc(tabName)} · เลือก CSV · วางลิงก์ที่ <code>${esc(pubKey)}</code>
+    <br>3) หรือดาวน์โหลดเป็น CSV แล้วตั้งชื่อ <code>${esc(localName)}</code> วางโฟลเดอร์เดียวกับ dashboard.html
     </div>`;
 }
-function setNote(){
+
+async function load(force){
+  setSrc('','กำลังโหลดข้อมูล…');
+  $('#errbox').innerHTML=''; $('#p-errbox').innerHTML='';
+  const bust=force?Date.now():Math.floor(Date.now()/60000);
+
+  const [mRes, pRes] = await Promise.all([
+    trySources(METER_SOURCES, ingest, bust),
+    trySources(PAPER_SOURCES, ingestPaper, bust)
+  ]);
+
+  if(mRes.ok){
+    RAW=mRes.rows;
+    $('#cnt-meter').textContent=f0(RAW.length);
+    fillFilters(); applyFilters();
+  } else {
+    RAW=[]; $('#cnt-meter').textContent='0';
+    renderErr('#errbox','โหลดข้อมูลบันทึกมิเตอร์ไม่สำเร็จ',mRes.tried,CFG.localCsv,'pubCsv','บันทึกมิเตอร์');
+  }
+
+  if(pRes.ok){
+    PRAW=pRes.rows;
+    const latestBal=[...PRAW].reverse().find(r=>r.hasBal);
+    $('#cnt-paper').textContent=latestBal?`คงเหลือ ${f0(latestBal.bal)}`:f0(PRAW.length);
+    fillPaperFilters(); applyPaperFilters();
+  } else {
+    PRAW=[]; $('#cnt-paper').textContent='0';
+    renderErr('#p-errbox','โหลดข้อมูลเบิกกระดาษไม่สำเร็จ',pRes.tried,CFG.paperLocalCsv,'paperPubCsv','เบิกกระดาษ');
+  }
+
+  const timeStr=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  if(mRes.ok && pRes.ok){
+    const stale=mRes.src.name==='local'||pRes.src.name==='local';
+    setSrc(stale?'stale':'on',
+      `${mRes.src.label} · มิเตอร์ ${f0(RAW.length)} แถว · เบิกกระดาษ ${f0(PRAW.length)} แถว · โหลดเมื่อ ${timeStr} น.`);
+  } else if(mRes.ok || pRes.ok){
+    setSrc('stale',`โหลดได้บางส่วน (มิเตอร์ ${f0(RAW.length)} · เบิกกระดาษ ${f0(PRAW.length)}) · ${timeStr} น.`);
+  } else {
+    setSrc('err','โหลดข้อมูลไม่สำเร็จ');
+  }
+  setNotes();
+}
+
+function setNotes(){
   $('#formulanote').innerHTML='<b>สูตรที่ใช้ในหน้านี้</b> จำนวนแผ่น = มิเตอร์ครั้งหลัง − มิเตอร์ครั้งก่อน · '
     +'กระดาษเสีย 3% = ปัดเศษ(จำนวนแผ่น × 3%) · <b>ยอดใช้สุทธิ = ปัดเศษ(จำนวนแผ่น × 97%) คือหักกระดาษเสียออก ไม่ใช่บวกเพิ่ม</b> · '
     +'ยอดเบิกคำนวณ = ปัดเศษ(ยอดใช้สุทธิ × ราคาต่อแผ่น, 2) · ผลต่าง = ใบแจ้งหนี้ − ยอดเบิกคำนวณ · '
     +'ตัวเลขทุกช่องอ่านจากชีตโดยตรง หน้านี้ไม่คำนวณทับ';
+
+  $('#p-note').innerHTML=`<b>หลักการคำนวณหน้าสต็อกกระดาษ</b> ยอดคงเหลืออ่านจากชีต <b>เบิกกระดาษ</b> โดยตรง (คงเหลือแถวก่อนหน้า + จำนวนรับ − จำนวนจ่าย) · `
+    +`<b>คาดการณ์ใช้ได้อีก (เดือน)</b> = สต็อกคงเหลือล่าสุด ÷ อัตราเบิกเฉลี่ยต่อเดือน (แจ้งเตือนเมื่อคงเหลือ ≤ ${CFG.lowStock} ${CFG.paperUnit} หรือใช้ได้น้อยกว่า 1.5 เดือน) · `
+    +`กราฟเทียบกับมิเตอร์ใช้ <b>จำนวนแผ่นก่อนหักกระดาษเสีย 3%</b> เพื่อให้ตรงกับปริมาณกระดาษจริงที่เข้าเครื่องถ่ายเอกสาร`;
 }
+
 load(false);
 </script>
 </body>
