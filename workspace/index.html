@@ -1238,19 +1238,21 @@ function buildDocs(row, pmap, vmap, conf) {
     const v = blank(ctx[k]) ? amt : moneyPy(ctx[k], common, L(k));
     ctx[k] = v !== null ? formatMoney(v) : ''; ctx[k + '_cents'] = v;
   });
-  for (const i of [1, 2, 3]) {
-    const nm = ctx['committee' + i];
-    if (blank(nm)) { ctx['committee' + i + '_pos'] = ''; continue; }
-    const key = norm(nm);
-    if (!pmap.has(key)) {
-      per[1].push('กรรมการ ' + i + " '" + norm(nm) + "' ไม่อยู่ในชีต 'บุคลากร' (พิมพ์ผิดหรือยังไม่ได้เพิ่ม?)");
-      per[3].push('กรรมการ ' + i + " ไม่อยู่ในชีต 'บุคลากร'");
+  {
+    const nm = ctx.committee1;
+    if (blank(nm)) { ctx.committee1_pos = ''; }
+    else {
+      const key = norm(nm);
+      if (!pmap.has(key)) {
+        per[1].push("กรรมการ 1 '" + norm(nm) + "' ไม่อยู่ในชีต 'บุคลากร' (พิมพ์ผิดหรือยังไม่ได้เพิ่ม?)");
+        per[3].push("กรรมการ 1 ไม่อยู่ในชีต 'บุคลากร'");
+      }
+      ctx.committee1_pos = pmap.get(key) || '';
+      if (pmap.has(key) && !pmap.get(key)) per[3].push("ชีต 'บุคลากร' ยังไม่มีตำแหน่งของ '" + norm(nm) + "'");
     }
-    ctx['committee' + i + '_pos'] = pmap.get(key) || '';
-    if (pmap.has(key) && !pmap.get(key)) per[3].push("ชีต 'บุคลากร' ยังไม่มีตำแหน่งของ '" + norm(nm) + "'");
   }
-  const names = [1, 2, 3].map((i) => norm(ctx['committee' + i]));
-  if (names.every(Boolean) && new Set(names).size < 3) { per[1].push('รายชื่อกรรมการซ้ำกัน'); per[3].push('รายชื่อกรรมการซ้ำกัน'); }
+  ctx.committee2_pos = '';
+  ctx.committee3_pos = '';
   [['price_setter_name', 'price_setter_pos'], ['officer_name', 'officer_pos']].forEach(([nk, pk]) => {
     if (blank(ctx[pk]) && !blank(ctx[nk])) ctx[pk] = pmap.get(norm(ctx[nk])) || '';
   });
@@ -1277,12 +1279,12 @@ function buildDocs(row, pmap, vmap, conf) {
   }
   [['eval_date_02', 7], ['eval_date_09', 8]].forEach(([k, n]) => { if (!blank(ctx[k])) ctx[k] = pyParseDate(ctx[k], per[n], L(k)) || ctx[k]; });
   const need = (n, keys) => keys.forEach((k) => { if (blank(ctx[k])) per[n].push("ช่อง '" + L(k) + "' ว่าง"); });
-  need(1, ['letter_date', 'symptom', 'reason', 'quote_no', 'repair_req_no', 'committee1', 'committee2', 'committee3', 'owner_unit',
+  need(1, ['letter_date', 'symptom', 'reason', 'quote_no', 'repair_req_no', 'committee1', 'owner_unit',
     'price_source', 'price_setter_name', 'price_setter_pos', 'officer_name', 'officer_pos', 'phone']);
   if (!blank(ctx.repair_req_no) && !/^\d+$/.test(ctx.repair_req_no)) per[1].push('ใบแจ้งซ่อมลำดับที่ ต้องเป็นตัวเลข');
   need(2, ['org_name', 'report_date', 'fund_type', 'delivery_days', 'officer_name', 'officer_pos']);
-  need(3, ['org_name', 'order_date', 'committee1', 'committee2', 'committee3', 'dean_name', 'dean_title']);
-  [1, 2, 3].forEach((i) => { if (blank(ctx['committee' + i + '_pos'])) per[3].push("ช่อง 'ตำแหน่งของกรรมการ " + i + " (ชีต บุคลากร)' ว่าง"); });
+  need(3, ['org_name', 'order_date', 'committee1', 'dean_name', 'dean_title']);
+  if (blank(ctx.committee1_pos)) per[3].push("ช่อง 'ตำแหน่งของกรรมการ 1 (ชีต บุคลากร)' ว่าง");
   need(4, ['org_name', 'result_date', 'vendor', 'officer_name', 'officer_pos', 'head_name', 'head_pos']);
   need(5, ['org_name', 'announce_date', 'vendor', 'dean_name', 'dean_title']);
   need(6, ['org_name', 'po_date', 'vendor', 'delivery_days', 'due_date', 'egp_project_no', 'contract_ctrl_no', 'org_address', 'org_phone',
@@ -1334,7 +1336,7 @@ const GATES = [
     carries: 'ฉบับ 02 รายงานขอซื้อขอจ้าง · 03 คำสั่งแต่งตั้ง · 04 รายงานผล · 05 ประกาศผู้ชนะ',
     manual: [
       { id: 'egp', label: () => 'จำนวนเงินและชื่อผู้ขายที่บันทึกใน e-GP ตรงกับเอกสาร' },
-      { id: 'committee', label: () => 'แจ้งคำสั่งแต่งตั้งให้กรรมการตรวจรับทั้ง 3 คนแล้ว' }
+      { id: 'committee', label: () => 'แจ้งคำสั่งแต่งตั้งให้กรรมการตรวจรับแล้ว' }
     ] },
   { id: 'g4', no: 4, to: 'ผู้รับจ้าง · กรรมการตรวจรับ', short: 'ผู้รับจ้าง', title: 'ส่งใบสั่งและเริ่มนับวันส่งมอบ',
     carries: 'ฉบับ 06 ใบสั่งซื้อ/จ้าง · FM-PUR-02 · FM-PUR-09',
@@ -1596,7 +1598,7 @@ function runSelfTests(sampleJob, pmap, vmap, conf) {
     conf = { org_name: 'หน่วยงานทดสอบ', dean_name: 'ผู้ลงนามทดสอบ', dean_title: 'ตำแหน่งผู้ลงนาม', head_name: 'หัวหน้าทดสอบ', head_pos: 'หัวหน้างานทดสอบ',
       org_address: 'ที่อยู่ทดสอบ', org_phone: '0-0000-0000', delivery_place: 'สถานที่ทดสอบ', default_delivery_days: '30', default_warranty: '-' };
     sampleJob = { seq: '99', letter_date: '1 กันยายน 2569', kind: 'จ้าง', project_name: 'งานทดสอบระบบ', qty: 1, unit: 'งาน', symptom: 'ทดสอบ', reason: 'ทดสอบ',
-      amount: 8560, quote_no: 'T-1', repair_req_no: 1, committee1: P[0][0], committee2: P[1][0], committee3: P[2][0], owner_unit: 'หน่วยทดสอบ',
+      amount: 8560, quote_no: 'T-1', repair_req_no: 1, committee1: P[0][0], committee2: '', committee3: '', owner_unit: 'หน่วยทดสอบ',
       price_source: 'ทดสอบ', price_setter_name: P[3][0], officer_name: P[4][0], phone: 1, report_no: 'T-2', fund_type: 'ทดสอบ', order_no: 'T-3',
       result_no: 'T-4', vendor: 'ผู้รับจ้างทดสอบ', announce_date: '1 กันยายน 2569', po_no: 'T-5', vat_mode: 'มี', delivery_days: 30,
       due_date: '1 ตุลาคม 2569', warranty: '-', egp_project_no: '00000000000', contract_ctrl_no: '000000000000' };
@@ -1954,7 +1956,7 @@ function autoFilledCount(job, a) {
   if (blank(job.amount_text) && a.res.ctx.amount_cents) n++;
   ['price_date', 'report_date', 'order_date', 'result_date', 'announce_date', 'po_date'].forEach((k) => { if (blank(job[k]) && !blank(job.letter_date)) n++; });
   ['central_price', 'offer_price', 'agreed_price'].forEach((k) => { if (blank(job[k]) && a.res.ctx.amount_cents) n++; });
-  [1, 2, 3].forEach((i) => { if (a.res.ctx['committee' + i + '_pos']) n++; });
+  if (a.res.ctx.committee1_pos) n++;
   ['price_setter_pos', 'officer_pos'].forEach((k) => { if (blank(job[k]) && a.res.ctx[k]) n++; });
   if (a.res.vendorKnown) n += 4;
   if (blank(job.delivery_days)) n++;
@@ -2001,11 +2003,12 @@ function normVal(k, v) {
   if (NUMBER_KEYS.includes(k)) { const n = Number(t.replace(/,/g, '')); return isFinite(n) ? 'n' + n : t; }
   return t;
 }
+const IGNORED_SAVE_KEYS = ['committee2', 'committee3'];
 function dirtyKeys(j) {
   const y = j && j.sync;
   if (!y || !y.orig) return [];
   const force = y.force || [];
-  return JOB_KEYS.filter((k) => force.includes(k) || normVal(k, j[k]) !== normVal(k, y.orig[k]));
+  return JOB_KEYS.filter((k) => !IGNORED_SAVE_KEYS.includes(k) && (force.includes(k) || normVal(k, j[k]) !== normVal(k, y.orig[k])));
 }
 function hasAssetData(j) {
   const a = { ...ASSET_DEFAULT, ...(j.asset || {}) };
@@ -2126,7 +2129,7 @@ function savePlan(j) {
   const isNew = j.source === 'local', y = j.sync, header = sheetHeader();
   const out = { isNew, errors: [], missing: [], changes: [], sent: {}, extra: null, xsig: '' };
   if (blank(j.seq) || blank(j.project_name)) out.errors.push('ต้องกรอกลำดับไฟล์และชื่อโครงการ/งาน');
-  const keys = isNew ? JOB_KEYS.filter((k) => !blank(j[k])) : dirtyKeys(j);
+  const keys = isNew ? JOB_KEYS.filter((k) => !IGNORED_SAVE_KEYS.includes(k) && !blank(j[k])) : dirtyKeys(j);
   keys.forEach((k) => {
     const h = headerFor(k, header), label = KEY_LABEL[k];
     if (!h) { out.missing.push(label); return; }
@@ -3015,7 +3018,7 @@ const F = {
   qty: { num: 1 }, unit: { t: 'list', list: 'unit' }, amount: { t: 'money', hint: 'ยอดรวม (รวม VAT ถ้ามี)' },
   letter_date: { t: 'date', hint: 'เป็นวันที่ตั้งต้นของทุกฉบับ' }, repair_req_no: { num: 1, hint: 'ตัวเลขล้วน' }, quote_no: {},
   owner_unit: { t: 'list', list: 'owner_unit' }, symptom: { t: 'area', span: 1 }, reason: { t: 'area', span: 1 },
-  committee1: { t: 'person' }, committee2: { t: 'person' }, committee3: { t: 'person' },
+  committee1: { t: 'person' },
   price_date: { t: 'date', hint: 'เว้นว่าง = วันที่ลงนามในหนังสือ' }, price_source: {},
   price_setter_name: { t: 'person' }, price_setter_pos: { hint: 'เว้นว่าง = ดึงจากชีตบุคลากร' },
   officer_name: { t: 'person' }, officer_pos: { hint: 'เว้นว่าง = ดึงจากชีตบุคลากร' }, phone: { num: 1 },
@@ -3032,7 +3035,7 @@ const F = {
 };
 const GROUPS = [
   { id: 'core', title: 'ข้อมูลหลัก', sub: 'ใช้ทุกฉบับ', keys: ['seq', 'kind', 'project_name', 'qty', 'unit', 'amount'] },
-  { id: 'd1', doc: 1, title: 'ฉบับ 01 ขออนุมัติดำเนินการ + บก.06', keys: ['letter_date', 'repair_req_no', 'quote_no', 'owner_unit', 'symptom', 'reason', 'committee1', 'committee2', 'committee3', 'price_date', 'price_source', 'price_setter_name', 'price_setter_pos', 'officer_name', 'officer_pos', 'phone'] },
+  { id: 'd1', doc: 1, title: 'ฉบับ 01 ขออนุมัติดำเนินการ + บก.06', keys: ['letter_date', 'repair_req_no', 'quote_no', 'owner_unit', 'symptom', 'reason', 'committee1', 'price_date', 'price_source', 'price_setter_name', 'price_setter_pos', 'officer_name', 'officer_pos', 'phone'] },
   { id: 'd2', doc: 2, title: 'ฉบับ 02 รายงานขอซื้อขอจ้าง', keys: ['report_no', 'report_date', 'erp_no', 'fund_type', 'fund_name', 'central_price', 'delivery_days'] },
   { id: 'd3', doc: 3, title: 'ฉบับ 03 คำสั่งแต่งตั้งผู้ตรวจรับ', keys: ['order_no', 'order_date'] },
   { id: 'd4', doc: 4, title: 'ฉบับ 04 รายงานผลการพิจารณา', keys: ['result_no', 'result_date', 'vendor', 'offer_price', 'agreed_price'] },
@@ -3070,10 +3073,10 @@ function dynHints(a) {
   const base = (k) => esc(JOB_DEFAULTS[k] ? 'ไม่ต้องกรอกในชีต เว้นว่าง = ' + JOB_DEFAULTS[k] : (F[k] && F[k].hint) || '');
   const c = jobAmountCents(j);
   set('amount', c !== null ? '<b>' + esc(bahtText(c)) + '</b>' : (blank(j.amount) ? base('amount') : '<span style="color:var(--o8)">ตัวเลขไม่ถูกต้อง</span>'));
-  [1, 2, 3].forEach((i) => {
-    const k = 'committee' + i, n = norm(j[k]);
-    set(k, blank(n) ? 'พิมพ์แล้วเลือกจากรายการชีตบุคลากร' : pmap.has(n) ? 'ตำแหน่ง: ' + esc(pmap.get(n) || '— ยังไม่มีในชีตบุคลากร') : '<span style="color:var(--o8)">ไม่อยู่ในชีตบุคลากร</span>');
-  });
+  {
+    const n = norm(j.committee1);
+    set('committee1', blank(n) ? 'พิมพ์แล้วเลือกจากรายการชีตบุคลากร' : pmap.has(n) ? 'ตำแหน่ง: ' + esc(pmap.get(n) || '— ยังไม่มีในชีตบุคลากร') : '<span style="color:var(--o8)">ไม่อยู่ในชีตบุคลากร</span>');
+  }
   ['price_setter_pos', 'officer_pos'].forEach((k) => { set(k, base(k)); });
   DATE_KEYS.forEach((k) => {
     if (blank(j[k])) return set(k, ['order_date', 'result_date', 'announce_date', 'po_date', 'due_date'].includes(k) && ctx[k] ? esc((F[k].hint || '').split(' · ')[0]) + ' → <b>' + esc(ctx[k]) + '</b>' : base(k) || '&nbsp;');
